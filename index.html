@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masar Demo Dashboard</title>
+<meta name="description" content="Masar Demo Dashboard: job opportunities for fresh graduates across 12 specializations (synthetic educational data).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%233D7C78%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23D98CB3%27/%3E%3C/svg%3E">
+<style>
+  :root {
+    --teal: #3D7C78; --teal-dark: #2F6460; --blue: #52658F; --coral: #D96C5F; --mustard: #E3B65B;
+    --slate: #718096; --pink: #D98CB3; --light-pink: #F7E6EF;
+    --bg: #F7F8FA; --text: #263238; --card: #FFFFFF; --line: #E3E7EC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", Tahoma, sans-serif;
+  }
+  html[dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Naskh Arabic", Arial, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  button { font: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .notice { background: var(--light-pink); border-bottom: 1px solid #EED3E1; font-size: 13px; text-align: center; padding: 6px 12px; }
+  header.top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 64px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--teal); position: relative; flex: none; }
+  .brand .mark::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--pink); }
+  .brand b { font-size: 16px; display: block; line-height: 1.2; }
+  .brand small { color: var(--slate); font-size: 12.5px; }
+  .tabs { display: flex; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-inline-start: auto; }
+  .tabs button { border: none; background: transparent; color: var(--slate); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+  .tabs button[aria-selected="true"] { background: var(--teal); color: #fff; }
+  #langBtn { border: 1.5px solid var(--line); background: #fff; color: var(--text); border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 600; }
+  #langBtn:hover { background: var(--light-pink); }
+
+  main { padding: 24px 0 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .lead { color: var(--slate); margin: 0 0 18px; }
+  h3 { font-size: 16.5px; margin: 0; }
+  .sub { color: var(--slate); font-size: 13.5px; margin: 3px 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .stack > * + * { margin-top: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .layout > *, .grid2 > *, .kpis > * { min-width: 0; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpis.five { grid-template-columns: repeat(5, 1fr); }
+  .kpi { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .kpi.alt { border-top-color: var(--pink); }
+  .kpi .k { color: var(--slate); font-size: 13px; }
+  .kpi .v { font-size: 26px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+  .kpi .h { font-size: 12.5px; margin-top: 4px; }
+  .kpi .h b { color: var(--blue); }
+
+  .chart { width: 100%; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; direction: ltr; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; margin: 6px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+  .legend i.dash { height: 0; border-top: 2px dashed var(--coral); border-radius: 0; }
+  .legend i.dot { height: 0; border-top: 2px dotted var(--slate); border-radius: 0; }
+  .legend i.circle { width: 10px; height: 10px; border-radius: 50%; }
+  .stat { font-size: 14px; margin: 6px 0 0; }
+  .stat b { color: var(--teal); }
+  .src { color: var(--slate); font-size: 12px; margin-top: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 9px 10px; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: var(--light-pink); font-weight: 600; }
+  th button { background: none; border: none; padding: 0; font-weight: 600; color: var(--text); cursor: pointer; }
+  td.num, th.num { text-align: end; font-variant-numeric: tabular-nums; }
+  td.hl { background: #FBF1F6; font-weight: 600; }
+  tbody tr:hover { background: #FBF6F9; }
+  tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .tablewrap { overflow-x: auto; }
+  .rank { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 8px; background: var(--bg); font-weight: 700; font-size: 13px; }
+  .rank.top { background: var(--teal); color: #fff; }
+
+  .layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+  .filters { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; }
+  .filters h3 { margin-bottom: 4px; }
+  .fgroup { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+  .fgroup:first-of-type { border-top: none; padding-top: 6px; }
+  .fgroup > .lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+  .fgroup > .lbl small { color: var(--slate); font-weight: 500; font-size: 12.5px; }
+  .linkbtn { background: none; border: none; color: var(--blue); font-weight: 600; font-size: 13px; cursor: pointer; padding: 2px 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; color: var(--text); border-radius: 999px; padding: 4px 11px; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--light-pink); border-color: var(--pink); }
+  .range { display: grid; grid-template-columns: 40px 1fr 62px; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+  .range span { color: var(--slate); }
+  .range output { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .seg button { border: none; background: #fff; color: var(--text); font-size: 13px; padding: 6px 10px; cursor: pointer; }
+  .seg button + button { border-inline-start: 1.5px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+  .scen { display: grid; gap: 6px; }
+  .scen button { text-align: start; border: 1.5px dashed var(--pink); background: #fff; border-radius: 10px; padding: 7px 10px; font-size: 13px; cursor: pointer; color: var(--text); }
+  .scen button:hover, .scen button[aria-pressed="true"] { background: var(--light-pink); border-style: solid; }
+  .reset { width: 100%; margin-top: 14px; border: 1.5px solid var(--coral); background: #fff; color: var(--coral); font-weight: 600; border-radius: 10px; padding: 9px; cursor: pointer; }
+  .reset:hover { background: #FDF1EF; }
+
+  .status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .status b { color: var(--teal); }
+  .active-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .af { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; }
+  .insights { list-style: none; margin: 10px 0 0; padding: 0; }
+  .insights li { padding: 9px 0 9px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+  .insights li:last-child { border-bottom: none; }
+  .insights li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); margin-top: 7px; }
+  .empty { text-align: center; color: var(--slate); padding: 40px 10px; }
+  #tooltip { position: fixed; pointer-events: none; background: var(--text); color: #fff; font-size: 13px; padding: 7px 10px; border-radius: 6px; opacity: 0; z-index: 30; max-width: 260px; }
+  footer { color: var(--slate); font-size: 12.5px; border-top: 1px solid var(--line); padding: 16px 0 30px; }
+  footer a { color: var(--blue); font-weight: 600; }
+
+
+  /* Interactive Dashboard (graduate pages) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; border: 1.5px solid var(--teal); background: var(--teal); color: #fff; font-weight: 600; padding: 9px 18px; cursor: pointer; text-decoration: none; font-size: 14.5px; }
+  .btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .btn.secondary { background: #fff; color: var(--teal); }
+  .btn.secondary:hover { background: var(--light-pink); }
+  .btn.ghost { background: transparent; border-color: var(--line); color: var(--text); font-weight: 500; padding: 7px 14px; }
+  .btn.ghost:hover { background: var(--bg); }
+  .btn.small { padding: 6px 12px; font-size: 13.5px; }
+  .btn:focus-visible, .subnav a:focus-visible, .check:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .muted { color: var(--slate); font-size: 13.5px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid3 > * { min-width: 0; }
+  .page-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  .note { display: flex; gap: 10px; align-items: flex-start; background: var(--light-pink); border-inline-start: 4px solid var(--pink); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; }
+  .note.neutral { background: #EEF1F5; border-color: var(--slate); }
+  .subnav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 20px; }
+  .subnav nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; }
+  .subnav nav a { white-space: nowrap; text-decoration: none; color: var(--slate); font-weight: 600; font-size: 14px; padding: 7px 12px; border-radius: 999px; }
+  .subnav nav a:hover { color: var(--text); background: var(--bg); }
+  .subnav nav a.active { color: var(--teal); background: var(--light-pink); }
+  .subnav .who { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--slate); }
+  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 30px; align-items: center; padding: 8px 0; }
+  .hero h1 { font-size: 32px; }
+  .hero p { font-size: 16px; color: var(--slate); margin: 0 0 20px; }
+  .hero .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-visual { background: var(--teal); border-radius: 20px; padding: 26px; color: #fff; }
+  .hero-visual .row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.12); border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: 14px; }
+  .hero-visual .row b { font-size: 18px; }
+  .hero-visual .pill { background: var(--pink); color: var(--text); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .features { margin-top: 26px; }
+  .feature .icon { width: 38px; height: 38px; border-radius: 10px; background: var(--light-pink); display: grid; place-items: center; margin-bottom: 10px; }
+  .feature .icon span { width: 14px; height: 14px; border-radius: 4px; display: block; }
+  .auth { max-width: 460px; margin: 10px auto 0; }
+  .auth h2 { font-size: 21px; margin: 0 0 6px; }
+  label.field { display: block; margin-bottom: 14px; }
+  label.field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+  input[type="text"], select { width: 100%; font: inherit; color: var(--text); background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  .help { color: var(--slate); font-size: 12.5px; margin-top: 4px; }
+  .error { color: var(--coral); font-size: 13.5px; margin: 6px 0 0; min-height: 1em; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--slate); font-size: 13px; margin: 16px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .form-section { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+  .form-section:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13.5px; background: #fff; user-select: none; }
+  .check input { accent-color: var(--teal); margin: 0; }
+  .check.on { background: var(--light-pink); border-color: var(--pink); }
+  .skill-group { margin-bottom: 12px; }
+  .skill-group h4 { font-size: 13px; color: var(--slate); margin: 0 0 6px; font-weight: 600; }
+  .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .gap-top { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
+  .donut-label { text-align: center; margin-top: -6px; font-size: 13.5px; color: var(--slate); }
+  .skill-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .skill-row:last-child { border-bottom: none; }
+  .pill-status { display: inline-block; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .pill-status.have { background: #E3EFEE; color: var(--teal-dark); }
+  .pill-status.need { background: #FBE6E3; color: #A9483D; }
+  .tag { display: inline-block; font-size: 11.5px; color: var(--blue); background: #EEF1F7; border-radius: 6px; padding: 1px 8px; margin-top: 4px; }
+  span.chip { display: inline-block; cursor: default; background: var(--light-pink); border-color: var(--pink); font-size: 12px; padding: 2px 9px; }
+  .rec-list { list-style: none; padding: 0; margin: 0; }
+  .rec-list li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .rec-list li:last-child { border-bottom: none; }
+  .week { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; }
+  .week .wk { font-size: 12.5px; font-weight: 700; color: var(--pink); text-transform: uppercase; letter-spacing: .04em; }
+  html[dir="rtl"] .week .wk { letter-spacing: 0; }
+  .week ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .legend i.band { background: var(--light-pink); border: 1px solid var(--pink); }
+  .legend i.line { height: 0; border-top: 2px dashed var(--coral); border-radius: 0; }
+  .legend i.line.mustard { border-top-color: var(--mustard); }
+  .match-card.mine { border-color: var(--pink); box-shadow: 0 0 0 2px var(--light-pink); }
+  .match-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .match-score { font-size: 30px; font-weight: 700; color: var(--teal); margin-top: 6px; line-height: 1.1; }
+  .match-score small { display: block; font-size: 12.5px; color: var(--slate); font-weight: 500; }
+  .match-card .bar { height: 8px; background: var(--light-pink); border-radius: 999px; overflow: hidden; margin: 8px 0 10px; }
+  .match-card .bar span { display: block; height: 100%; background: var(--teal); border-radius: 999px; }
+  .match-card dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13.5px; margin: 0 0 10px; }
+  .match-card dt { color: var(--slate); }
+  .match-card dd { margin: 0; font-weight: 600; text-align: end; }
+  tr.mine-row td { background: #FBF1F6; }
+  @media (max-width: 1080px) { .kpis.five { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: 1fr; }
+    .filters { position: static; max-height: none; }
+    .grid2 { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpis.five { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 920px) {
+    .hero, .grid3 { grid-template-columns: 1fr; }
+    .plan { grid-template-columns: repeat(2, 1fr); }
+    .gap-top { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .plan { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 25px; }
+    .subnav .who span { display: none; }
+    .tabs { order: 3; width: 100%; margin-inline-start: 0; }
+    .tabs button { flex: 1; padding: 8px 4px; font-size: 13px; white-space: normal; line-height: 1.2; }
+    #langBtn { margin-inline-start: auto; }
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .kpi .v { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="notice" id="notice"></div>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><b id="brandName"></b><small id="brandSub"></small></div></div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" id="tab-general" data-view="general"></button>
+      <button type="button" role="tab" id="tab-graduate" data-view="graduate"></button>
+      <button type="button" role="tab" id="tab-explorer" data-view="explorer"></button>
+    </div>
+    <button type="button" id="langBtn"></button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap" id="footer"></div></footer>
+<div id="tooltip" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Dataset: the 12 specializations from the analysis notebook (values unchanged) ===== */
+const DATA = [{"job_title": "Data Analyst", "job_ar": "محلل بيانات", "opportunities": 120, "graduates": 80, "salary": 7000, "skills": 4}, {"job_title": "Programmer", "job_ar": "مبرمج", "opportunities": 150, "graduates": 100, "salary": 8500, "skills": 5}, {"job_title": "Cybersecurity", "job_ar": "أمن سيبراني", "opportunities": 90, "graduates": 50, "salary": 7500, "skills": 4}, {"job_title": "AI", "job_ar": "ذكاء اصطناعي", "opportunities": 70, "graduates": 30, "salary": 9000, "skills": 6}, {"job_title": "Cloud", "job_ar": "حوسبة سحابية", "opportunities": 100, "graduates": 60, "salary": 8000, "skills": 5}, {"job_title": "Data Scientist", "job_ar": "عالم بيانات", "opportunities": 110, "graduates": 55, "salary": 9500, "skills": 6}, {"job_title": "Software Developer", "job_ar": "مطور برمجيات", "opportunities": 140, "graduates": 90, "salary": 8200, "skills": 5}, {"job_title": "Business Analyst", "job_ar": "محلل أعمال", "opportunities": 95, "graduates": 70, "salary": 7800, "skills": 4}, {"job_title": "DevOps Engineer", "job_ar": "مهندس ديف أوبس", "opportunities": 85, "graduates": 45, "salary": 8800, "skills": 5}, {"job_title": "Network Engineer", "job_ar": "مهندس شبكات", "opportunities": 75, "graduates": 50, "salary": 7200, "skills": 4}, {"job_title": "Database Administrator", "job_ar": "مسؤول قواعد بيانات", "opportunities": 65, "graduates": 40, "salary": 7600, "skills": 5}, {"job_title": "IT Support Specialist", "job_ar": "أخصائي دعم تقني", "opportunities": 130, "graduates": 100, "salary": 6000, "skills": 3}];
+
+const C = { teal: "#3D7C78", blue: "#52658F", coral: "#D96C5F", mustard: "#E3B65B", slate: "#718096", pink: "#D98CB3", lightPink: "#F7E6EF", text: "#263238", line: "#E3E7EC", faded: "#CBD2DC" };
+const METRICS = ["opportunities", "graduates", "salary", "skills"];
+const BOUNDS = {
+  salary: { min: 6000, max: 9500, step: 100 },
+  opportunities: { min: 65, max: 150, step: 5 },
+  graduates: { min: 30, max: 100, step: 5 }
+};
+const SKILL_COUNTS = [...new Set(DATA.map(d => d.skills))].sort((a, b) => a - b);
+
+/* ===== Interface text ===== */
+const T = {
+  en: {
+    brand: "Masar Demo Dashboard", brandSub: "Job Opportunities for Fresh Graduates · 12 specializations", nbLink: "Download the analysis notebook (.ipynb)", lang: "عربي",
+    notice: "Synthetic educational data: these figures do not represent actual labor-market statistics.",
+    footer: "Source: project analysis notebook (Google Colab). All data is synthetic and educational and does not represent actual Saudi labor-market statistics.",
+    tabGeneral: "General Dashboard", tabInteractive: "Interactive Dashboard", tabExplorer: "Data Explorer",
+    metric: { opportunities: "Opportunities", graduates: "Graduates", salary: "Salary (SAR)", skills: "Required skills" },
+    metricIn: { opportunities: "number of opportunities", graduates: "number of graduates", salary: "salary", skills: "number of required skills" },
+    spec: "Specialization", rank: "Rank", total: "All 12",
+    kOpp: "Total job opportunities", kGrad: "Total graduates", kSal: "Average salary (SAR)", kSkill: "Average required skills", kCount: "Specializations",
+    highest: "Highest", across: "Across 12 specializations",
+    genTitle: "General Dashboard", genLead: "An overview of all 12 specializations in the dataset.",
+    c1: "Job opportunities by specialization", c1s: "Sorted from highest to lowest.",
+    c2: "Graduates versus opportunities", c2s: "Opportunities and graduates for each specialization.",
+    c3: "Salary comparison", c3s: (a) => `Dashed line: average salary of all 12 specializations (${a} SAR).`,
+    c4: "Required skills comparison", c4s: (a) => `Dashed line: average of all 12 specializations (${a}).`,
+    c5: "Opportunities versus salary", c5s: "Each point is one specialization; the dashed line shows the linear trend.",
+    corr: (r, n) => `Correlation between opportunities and salary: <b dir="ltr">${r}</b> (${n} specializations).`,
+    tableTitle: "Data table", tableSub: "All 12 specializations. Click a column header to sort.", totalRow: "Total / average",
+    intTitle: "Data Explorer", intLead: "Combine filters to explore what-if scenarios. Every card, chart, ranking, table and insight updates instantly.",
+    filters: "Filters", specs: "Specializations", selectAll: "Select all", clear: "Clear",
+    salary: "Salary (SAR)", opportunities: "Opportunities", graduates: "Graduates", min: "Min", max: "Max",
+    skillsCount: "Required skills count", rankBy: "Chart and ranking metric", order: "Order", desc: "Highest first", asc: "Lowest first",
+    scenarios: "What-if scenarios", scenariosHelp: "Each scenario resets the filters and applies one condition.",
+    scen: { highSalary: "Salary ≥ 8,500 SAR", manyOpp: "More than 100 opportunities", fewSkills: "4 or fewer required skills", fewGrad: "50 or fewer graduates" },
+    reset: "Reset all filters",
+    matching: (n) => `<b>${n}</b> of 12 specializations match`,
+    noFilters: "No filters applied", fSpecs: (n) => `${n} specializations selected`, fRange: (l, a, b) => `${l}: ${a}–${b}`, fSkills: (s) => `Skills: ${s}`,
+    vsAll: (v) => `All 12: ${v}`,
+    i1: (m) => `${m} by specialization`, i1s: (o) => `Filtered specializations, ${o}.`, filteredAvg: "Average of selection", allAvg: "Average of all 12",
+    i2: "Opportunities and graduates of the selection", i2s: "Compare the selected specializations side by side.",
+    i3: "Selection on the opportunities–salary map", i3s: "Matching specializations in teal, others in grey.", matchLbl: "Matching", otherLbl: "Not matching",
+    i4: (m) => `Ranking by ${m}`, i4s: "Filtered data, ranked by the selected metric. Click a metric header to rank by it.",
+    insTitle: "Insights for the current filters", insNote: "Generated only from the filtered data.",
+    empty: "No specialization matches these filters. Widen a range, select more skill counts or select more specializations.",
+    ins: {
+      count: (n) => `${n} of the 12 specializations match the current filters.`,
+      top: (names, many, m, v) => `Among the selected specializations, ${names} ${many ? "have" : "has"} the highest ${m} (${v}).`,
+      bottom: (names, many, m, v) => `${names} ${many ? "have" : "has"} the lowest ${m} (${v}).`,
+      share: (po, pg) => `Together they account for ${po}% of all opportunities and ${pg}% of all graduates in the dataset.`,
+      salary: (a, d, dir) => dir === 0 ? `Their average salary is ${a} SAR, equal to the average of all 12 specializations.`
+        : `Their average salary is ${a} SAR, ${d} SAR ${dir > 0 ? "above" : "below"} the average of all 12 specializations (7,925 SAR).`,
+      gap: (k, n) => k === n ? (n === 1 ? "Opportunities exceed graduates in this specialization." : "Opportunities exceed graduates in every selected specialization.")
+        : `Opportunities exceed graduates in ${k} of ${n} selected specializations.`,
+      corr: (r, s, n) => `Across these ${n} specializations, the correlation between opportunities and salary is <b dir="ltr">${r}</b> (${s}). With few data points, treat this as descriptive only.`,
+      corrFew: "At least 3 specializations are needed to describe the correlation between opportunities and salary.",
+      strength: (sign, level) => `${["weak", "moderate", "strong"][level]} ${sign < 0 ? "negative" : "positive"}`
+    },
+    join: (a) => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]
+  },
+  ar: {
+    brand: "لوحة مسار التجريبية", brandSub: "الفرص الوظيفية للخريجين الجدد · 12 تخصصًا", nbLink: "تنزيل دفتر التحليل (.ipynb)", lang: "English",
+    notice: "بيانات تعليمية اصطناعية: هذه الأرقام لا تمثل إحصاءات فعلية لسوق العمل.",
+    footer: "المصدر: دفتر تحليل المشروع (Google Colab). جميع البيانات اصطناعية لأغراض تعليمية ولا تمثل إحصاءات فعلية لسوق العمل السعودي.",
+    tabGeneral: "اللوحة العامة", tabInteractive: "اللوحة التفاعلية", tabExplorer: "مستكشف البيانات",
+    metric: { opportunities: "الفرص الوظيفية", graduates: "الخريجون", salary: "الراتب (ريال)", skills: "المهارات المطلوبة" },
+    metricIn: { opportunities: "عدد الفرص الوظيفية", graduates: "عدد الخريجين", salary: "الراتب", skills: "عدد المهارات المطلوبة" },
+    spec: "التخصص", rank: "الترتيب", total: "جميع التخصصات",
+    kOpp: "إجمالي الفرص الوظيفية", kGrad: "إجمالي الخريجين", kSal: "متوسط الراتب (ريال)", kSkill: "متوسط المهارات المطلوبة", kCount: "التخصصات",
+    highest: "الأعلى", across: "عبر 12 تخصصًا",
+    genTitle: "اللوحة العامة", genLead: "نظرة عامة على التخصصات الـ12 في البيانات.",
+    c1: "الفرص الوظيفية حسب التخصص", c1s: "مرتبة من الأعلى إلى الأدنى.",
+    c2: "الخريجون مقابل الفرص الوظيفية", c2s: "الفرص الوظيفية والخريجون لكل تخصص.",
+    c3: "مقارنة الرواتب", c3s: (a) => `الخط المتقطع: متوسط راتب التخصصات الـ12 (${a} ريال).`,
+    c4: "مقارنة المهارات المطلوبة", c4s: (a) => `الخط المتقطع: متوسط التخصصات الـ12 (${a}).`,
+    c5: "الفرص الوظيفية مقابل الراتب", c5s: "كل نقطة تمثل تخصصًا واحدًا، والخط المتقطع يوضح الاتجاه الخطي.",
+    corr: (r, n) => `معامل الارتباط بين الفرص الوظيفية والراتب: <b dir="ltr">${r}</b> (${n} تخصصًا).`,
+    tableTitle: "جدول البيانات", tableSub: "جميع التخصصات الـ12. اضغط على عنوان العمود للترتيب.", totalRow: "الإجمالي / المتوسط",
+    intTitle: "مستكشف البيانات", intLead: "اجمع بين عوامل التصفية لاستكشاف سيناريوهات افتراضية. تتحدث البطاقات والرسوم والترتيب والجدول والملاحظات فورًا.",
+    filters: "عوامل التصفية", specs: "التخصصات", selectAll: "تحديد الكل", clear: "إلغاء التحديد",
+    salary: "الراتب (ريال)", opportunities: "الفرص الوظيفية", graduates: "الخريجون", min: "الأدنى", max: "الأعلى",
+    skillsCount: "عدد المهارات المطلوبة", rankBy: "مقياس الرسم والترتيب", order: "الترتيب", desc: "الأعلى أولًا", asc: "الأدنى أولًا",
+    scenarios: "سيناريوهات افتراضية", scenariosHelp: "كل سيناريو يعيد ضبط عوامل التصفية ثم يطبّق شرطًا واحدًا.",
+    scen: { highSalary: "الراتب ≥ 8,500 ريال", manyOpp: "أكثر من 100 فرصة وظيفية", fewSkills: "4 مهارات مطلوبة أو أقل", fewGrad: "50 خريجًا أو أقل" },
+    reset: "إعادة ضبط جميع عوامل التصفية",
+    matching: (n) => `<b>${n}</b> من 12 تخصصًا مطابقة`,
+    noFilters: "لا توجد عوامل تصفية مطبّقة", fSpecs: (n) => `${n} تخصصات محددة`, fRange: (l, a, b) => `${l}: ${a}–${b}`, fSkills: (s) => `المهارات: ${s}`,
+    vsAll: (v) => `جميع التخصصات: ${v}`,
+    i1: (m) => `${m} حسب التخصص`, i1s: (o) => `التخصصات بعد التصفية، ${o}.`, filteredAvg: "متوسط التخصصات المختارة", allAvg: "متوسط التخصصات الـ12",
+    i2: "الفرص الوظيفية والخريجون للتخصصات المختارة", i2s: "قارن بين التخصصات المختارة جنبًا إلى جنب.",
+    i3: "موقع التخصصات المختارة على خريطة الفرص والراتب", i3s: "التخصصات المطابقة بالتركوازي، والبقية بالرمادي.", matchLbl: "مطابق", otherLbl: "غير مطابق",
+    i4: (m) => `الترتيب حسب ${m}`, i4s: "البيانات بعد التصفية مرتبة حسب المقياس المختار. اضغط على عنوان أحد المقاييس للترتيب حسبه.",
+    insTitle: "ملاحظات حول التصفية الحالية", insNote: "مبنية فقط على البيانات بعد التصفية.",
+    empty: "لا يوجد تخصص مطابق لعوامل التصفية. وسّع أحد النطاقات، أو اختر أعدادًا أكثر للمهارات، أو اختر تخصصات أكثر.",
+    ins: {
+      count: (n) => `${n} من أصل 12 تخصصًا تطابق عوامل التصفية الحالية.`,
+      top: (names, many, m, v) => `من بين التخصصات المختارة، يسجل ${names} القيمة الأعلى في ${m} (${v}).`,
+      bottom: (names, many, m, v) => `بينما يسجل ${names} القيمة الأدنى (${v}).`,
+      share: (po, pg) => `وتمثل هذه التخصصات معًا ${po}% من إجمالي الفرص الوظيفية و${pg}% من إجمالي الخريجين في البيانات.`,
+      salary: (a, d, dir) => dir === 0 ? `متوسط رواتبها ${a} ريال، وهو يساوي متوسط التخصصات الـ12.`
+        : `متوسط رواتبها ${a} ريال، أي ${dir > 0 ? "أعلى" : "أقل"} من متوسط التخصصات الـ12 (7,925 ريال) بمقدار ${d} ريال.`,
+      gap: (k, n) => k === n ? (n === 1 ? "الفرص الوظيفية أكثر من الخريجين في هذا التخصص." : "الفرص الوظيفية أكثر من الخريجين في جميع التخصصات المختارة.")
+        : `الفرص الوظيفية أكثر من الخريجين في ${k} من ${n} تخصصات مختارة.`,
+      corr: (r, s, n) => `عبر هذه التخصصات (${n})، معامل الارتباط بين الفرص الوظيفية والراتب <b dir="ltr">${r}</b> (${s}). ومع قلة النقاط، يُفهم هذا وصفيًا فقط.`,
+      corrFew: "يلزم 3 تخصصات على الأقل لوصف الارتباط بين الفرص الوظيفية والراتب.",
+      strength: (sign, level) => `ارتباط ${sign < 0 ? "سالب" : "موجب"} ${["ضعيف", "متوسط", "قوي"][level]}`
+    },
+    join: (a) => a.length < 2 ? a[0] : a.slice(0, -1).join("، ") + " و" + a[a.length - 1]
+  }
+};
+
+/* ===== State ===== */
+const defaultFilters = () => ({
+  selected: new Set(DATA.map(d => d.job_title)),
+  salary: [BOUNDS.salary.min, BOUNDS.salary.max],
+  opportunities: [BOUNDS.opportunities.min, BOUNDS.opportunities.max],
+  graduates: [BOUNDS.graduates.min, BOUNDS.graduates.max],
+  skills: new Set(SKILL_COUNTS),
+  metric: "opportunities",
+  order: "desc",
+  scenario: null
+});
+const state = { lang: "en", view: "general", g: "", genSort: { key: "opportunities", dir: -1 }, f: defaultFilters() };
+
+/* ===== Helpers ===== */
+const L = () => T[state.lang];
+const isAr = () => state.lang === "ar";
+const name = (d) => isAr() ? d.job_ar : d.job_title;
+const fmt = (v, dec = 0) => Number(v).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const sum = (a) => a.reduce((s, v) => s + v, 0);
+const mean = (a) => sum(a) / a.length;
+const corr = (x, y) => {
+  const mx = mean(x), my = mean(y);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < x.length; i++) { const a = x[i] - mx, b = y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : NaN;
+};
+const TOTAL = { opportunities: sum(DATA.map(d => d.opportunities)), graduates: sum(DATA.map(d => d.graduates)) };
+const AVG = Object.fromEntries(METRICS.map(m => [m, mean(DATA.map(d => d[m]))]));
+const app = document.getElementById("app");
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(min, max, count = 5) {
+  const span = max - min || 1, step0 = span / count, mag = Math.pow(10, Math.floor(Math.log10(step0))), err = step0 / mag;
+  const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+  return { lo, hi, ticks };
+}
+const tip = document.getElementById("tooltip");
+function showTip(evt, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(evt.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.max(evt.clientY - tip.offsetHeight - 10, 8) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function bindTip(node, html) {
+  node.addEventListener("mousemove", e => showTip(e, html));
+  node.addEventListener("mouseleave", hideTip);
+  node.addEventListener("click", e => showTip(e, html));
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip({ clientX: r.right, clientY: r.top }, html); });
+  node.addEventListener("blur", hideTip);
+}
+
+const OPTIONS = {
+  graduation: {
+    final_year:  ["Final-year student", "طالب في السنة الأخيرة"],
+    recent:      ["Graduated less than 6 months ago", "تخرجت منذ أقل من 6 أشهر"],
+    within_year: ["Graduated 6–12 months ago", "تخرجت منذ 6 إلى 12 شهرًا"],
+    over_year:   ["Graduated more than a year ago", "تخرجت منذ أكثر من سنة"]
+  },
+  experience: {
+    none:       ["No experience yet", "لا توجد خبرة بعد"],
+    internship: ["Internship or training", "تدريب أو تدريب تعاوني"],
+    under1:     ["Less than 1 year", "أقل من سنة"],
+    one_two:    ["1–2 years", "من سنة إلى سنتين"]
+  },
+  goal: {
+    first_job:  ["Get my first job", "الحصول على أول وظيفة"],
+    internship: ["Find an internship", "الحصول على فرصة تدريب"],
+    switch:     ["Move to another specialization", "الانتقال إلى تخصص آخر"],
+    grow:       ["Grow in my current role", "التطور في عملي الحالي"],
+    study:      ["Continue my studies", "مواصلة الدراسة"],
+    freelance:  ["Work as a freelancer", "العمل الحر"]
+  },
+  city: {
+    none:    ["No preference", "لا يوجد تفضيل"],
+    riyadh:  ["Riyadh", "الرياض"],
+    jeddah:  ["Jeddah", "جدة"],
+    makkah:  ["Makkah", "مكة المكرمة"],
+    madinah: ["Madinah", "المدينة المنورة"],
+    dammam:  ["Dammam / Khobar", "الدمام / الخبر"],
+    qassim:  ["Qassim (Buraidah)", "القصيم (بريدة)"],
+    abha:    ["Abha", "أبها"],
+    tabuk:   ["Tabuk", "تبوك"],
+    remote:  ["Remote work", "العمل عن بُعد"],
+    other:   ["Other", "أخرى"]
+  }
+};
+
+const G = () => GT[state.lang];
+const ar = () => isAr();
+const specName = (s) => ar() ? byName[s].job_ar : s;
+const skillName = (id) => ar() ? SKILLS[id].ar : SKILLS[id].en;
+const skillTopic = (id) => ar() ? SKILLS[id].topicAr : SKILLS[id].topicEn;
+const opt = (group, key) => (OPTIONS[group][key] || OPTIONS[group].none || Object.values(OPTIONS[group])[0])[ar() ? 1 : 0];
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ===== Interactive Dashboard: graduate pages ===== */
+function pageGradWelcome() {
+  const d = byName["Data Analyst"];
+  app.innerHTML = `
+    <section class="hero">
+      <div>
+        <h1>${G().gWelcomeTitle}</h1>
+        <p>${G().gWelcomeText}</p>
+        <div class="actions">
+          <button class="btn" type="button" id="demoBtn">${G().tryDemo}</button>
+          <a class="btn secondary" href="#/signup">${G().createDemo}</a>
+          <a class="btn ghost" href="#/login">${G().login}</a>
+        </div>
+        <div class="note neutral" style="margin-top:18px">${G().gDemoNote}</div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${G().heroCard}</b><span class="pill">${G().heroPill}</span></div>
+        <div class="row"><span>${G().heroOpp}</span><b>${fmt(d.opportunities)}</b></div>
+        <div class="row"><span>${G().heroGrad}</span><b>${fmt(d.graduates)}</b></div>
+        <div class="row"><span>${G().heroSkills}</span><b>${fmt(d.skills)}</b></div>
+      </div>
+    </section>
+    <section class="grid3 features">
+      ${[["f1t", "f1d", "#3D7C78"], ["f2t", "f2d", "#D98CB3"], ["f3t", "f3d", "#52658F"]].map(([a, b, c]) =>
+        `<div class="card feature"><div class="icon"><span style="background:${c}"></span></div><h3>${G()[a]}</h3><p class="muted" style="margin:0">${G()[b]}</p></div>`).join("")}
+    </section>`;
+  document.getElementById("demoBtn").onclick = () => { Auth.loginDemo(); go("matches"); };
+}
+
+function pageMatches(acc) {
+  const p = acc.profile, list = matchesFor(p), top = list.slice(0, 3);
+  const check = (m) => m.salaryGap >= 0 ? `<span class="pill-status have">✓ ${G().meets}</span>` : `<span class="pill-status need">${G().below(fmt(-m.salaryGap))}</span>`;
+  app.innerHTML = `
+    <div class="page-head"><div><h1>${G().matchesTitle}</h1><p class="lead" style="margin:0">${G().matchesText(opt("city", p.city))}</p></div>
+      <a class="btn small" href="#/dashboard">${G().navDashboard}</a></div>
+    <div class="stack">
+      ${dataNote()}
+      <div class="note neutral">${G().matchDef}</div>
+      ${p.skills.length ? "" : `<div class="note">${G().noSkills}</div>`}
+      <div><h3 style="margin-bottom:10px">${G().best}</h3>
+        <div class="grid3">${top.map((m, i) => `
+          <div class="card match-card ${m.d.job_title === p.specialization ? "mine" : ""}">
+            <div class="match-top"><span class="rank ${i === 0 ? "top" : ""}">${i + 1}</span>${m.d.job_title === p.specialization ? `<span class="chip">${G().chosen}</span>` : ""}</div>
+            <h3>${specName(m.d.job_title)}</h3>
+            <div class="match-score">${Math.round(m.match * 100)}%<small>${G().matchLbl}</small></div>
+            <div class="bar"><span style="width:${Math.round(m.match * 100)}%"></span></div>
+            <dl>
+              <dt>${G().salaryLbl}</dt><dd>${fmt(m.d.salary)}</dd>
+              <dt>${G().kOpp}</dt><dd>${fmt(m.d.opportunities)}</dd>
+              <dt>${G().perGrad}</dt><dd>${fmt(ratio(m.d), 2)}</dd>
+            </dl>
+            ${check(m)}
+          </div>`).join("")}</div></div>
+      <div class="card"><h3>${G().matchChart}</h3><p class="muted" style="margin:0">${G().matchChartSub}</p>
+        <div class="legend"><span><i class="band"></i>${G().chosen}</span></div>
+        <div class="chart" id="mchart"></div></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr>${G().matchCols.map((c, i) => `<th class="${i && i !== 3 ? "num" : ""}">${c}</th>`).join("")}</tr></thead>
+        <tbody>${list.map(m => `<tr class="${m.d.job_title === p.specialization ? "mine-row" : ""}"><td>${specName(m.d.job_title)}${m.d.job_title === p.specialization ? ` <span class="chip">${G().chosen}</span>` : ""}</td>
+          <td class="num"><b>${Math.round(m.match * 100)}%</b></td><td class="num">${fmt(m.d.salary)}</td><td>${check(m)}</td>
+          <td class="num">${fmt(m.d.opportunities)}</td><td class="num">${fmt(m.d.graduates)}</td><td class="num">${fmt(ratio(m.d), 2)}</td></tr>`).join("")}</tbody>
+      </table></div><p class="src">${G().src}</p></div>
+    </div>`;
+  const draw = () => {
+    const rows = list.map(m => ({ job_title: m.d.job_title, match: Math.round(m.match * 100) }));
+    hbarG(document.getElementById("mchart"), { rows, label: r => specName(r.job_title), highlight: p.specialization, max: 100, axisTitle: "%", aria: G().matchChart,
+      series: [{ name: G().matchLbl, color: r => r.job_title === p.specialization ? "#D98CB3" : "#3D7C78", value: r => r.match, suffix: "%" }] });
+  };
+  draw();
+  return draw;
+}
+
+function gradSubnav(r) {
+  const links = [["matches", "navMatches"], ["dashboard", "navDashboard"], ["gap", "navGap"], ["plan", "navGuidance"], ["profile", "navProfile"]];
+  return `<div class="subnav"><nav aria-label="${G().navDashboard}">${links.map(([k, t]) => `<a href="#/${k}" class="${r === k ? "active" : ""}">${G()[t]}</a>`).join("")}</nav>
+    <div class="who"><span>${esc(Auth.current().name)}</span><button type="button" class="btn ghost small" id="logoutBtn">${G().logout}</button></div></div>`;
+}
+let gradRedraw = null;
+function go(r) { state.g = r; renderGraduate(); window.scrollTo(0, 0); }
+function renderGraduate() {
+  hideTip();
+  let r = state.g;
+  const acc = Auth.current();
+  const pages = { "": pageGradWelcome, signup: pageSignup, login: pageLogin, profile: pageProfile, matches: pageMatches, dashboard: pageDashboard, gap: pageGap, plan: pagePlan };
+  if (!(r in pages)) r = "";
+  if (!acc && !["", "signup", "login"].includes(r)) r = "";
+  if (acc && !acc.profile) r = "profile";
+  if (acc && acc.profile && ["", "signup", "login"].includes(r)) r = "matches";
+  state.g = r;
+  gradRedraw = pages[r](acc) || null;
+  if (acc && acc.profile) {
+    app.insertAdjacentHTML("afterbegin", gradSubnav(r));
+  } else if (acc) {
+    app.insertAdjacentHTML("afterbegin", `<div class="subnav"><span></span><div class="who"><span>${esc(acc.name)}</span><button type="button" class="btn ghost small" id="logoutBtn">${G().logout}</button></div></div>`);
+  }
+  const lo = document.getElementById("logoutBtn");
+  if (lo) lo.onclick = () => { Auth.logout(); go(""); };
+}
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href^="#/"]');
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  if (state.view !== "graduate") { state.view = "graduate"; }
+  go(link.getAttribute("href").slice(2));
+});
+
+/* ===== Educational skill reference (prototype content, not part of the dataset).
+   Each specialization lists exactly as many skills as its "skills" value in the dataset. ===== */
+const SKILLS = {
+  sql:                { cat: "data",     en: "SQL", ar: "لغة SQL", topicEn: "Queries, joins and aggregation (GROUP BY)", topicAr: "الاستعلامات والربط والتجميع (GROUP BY)" },
+  excel:              { cat: "data",     en: "Spreadsheets (Excel)", ar: "جداول البيانات (Excel)", topicEn: "Formulas, pivot tables and data cleaning", topicAr: "الصيغ والجداول المحورية وتنظيف البيانات" },
+  dataviz:            { cat: "data",     en: "Data visualization", ar: "تصوير البيانات", topicEn: "Choosing chart types and building a dashboard", topicAr: "اختيار نوع الرسم البياني وبناء لوحة معلومات" },
+  statistics:         { cat: "data",     en: "Statistics fundamentals", ar: "أساسيات الإحصاء", topicEn: "Descriptive statistics, distributions and correlation", topicAr: "الإحصاء الوصفي والتوزيعات والارتباط" },
+  python:             { cat: "data",     en: "Python", ar: "لغة بايثون", topicEn: "Python with pandas and NumPy", topicAr: "بايثون مع مكتبتي pandas وNumPy" },
+  data_prep:          { cat: "data",     en: "Data preparation", ar: "تجهيز البيانات", topicEn: "Cleaning, missing values and feature engineering", topicAr: "التنظيف والقيم المفقودة وهندسة الخصائص" },
+  ml:                 { cat: "ai",       en: "Machine learning", ar: "تعلّم الآلة", topicEn: "Regression, classification and model evaluation", topicAr: "الانحدار والتصنيف وتقييم النماذج" },
+  deep_learning:      { cat: "ai",       en: "Deep learning", ar: "التعلّم العميق", topicEn: "Neural networks with a framework such as PyTorch or TensorFlow", topicAr: "الشبكات العصبية باستخدام إطار مثل PyTorch أو TensorFlow" },
+  math:               { cat: "ai",       en: "Math for AI", ar: "الرياضيات للذكاء الاصطناعي", topicEn: "Linear algebra, probability and calculus basics", topicAr: "الجبر الخطي والاحتمالات وأساسيات التفاضل" },
+  mlops:              { cat: "ai",       en: "Model deployment (MLOps)", ar: "نشر النماذج (MLOps)", topicEn: "Serving a model through an API and monitoring it", topicAr: "تقديم النموذج عبر واجهة API ومراقبته" },
+  programming:        { cat: "dev",      en: "Programming fundamentals", ar: "أساسيات البرمجة", topicEn: "Variables, control flow, functions and OOP basics", topicAr: "المتغيرات والتحكم في التدفق والدوال وأساسيات البرمجة الكائنية" },
+  dsa:                { cat: "dev",      en: "Data structures & algorithms", ar: "هياكل البيانات والخوارزميات", topicEn: "Lists, hash maps, sorting, searching and complexity", topicAr: "القوائم والجداول المفهرسة والفرز والبحث والتعقيد" },
+  git:                { cat: "dev",      en: "Version control (Git)", ar: "إدارة الإصدارات (Git)", topicEn: "Commits, branches and pull requests on GitHub", topicAr: "الإيداعات والفروع وطلبات الدمج على GitHub" },
+  testing:            { cat: "dev",      en: "Testing & debugging", ar: "الاختبار وتصحيح الأخطاء", topicEn: "Unit tests and systematic debugging", topicAr: "اختبارات الوحدات والتصحيح المنهجي للأخطاء" },
+  web_dev:            { cat: "dev",      en: "Web development", ar: "تطوير الويب", topicEn: "HTML, CSS, JavaScript and a web framework", topicAr: "HTML وCSS وJavaScript وإطار عمل للويب" },
+  apis:               { cat: "dev",      en: "APIs", ar: "واجهات البرمجة (APIs)", topicEn: "Designing and using REST APIs", topicAr: "تصميم واجهات REST واستخدامها" },
+  linux:              { cat: "infra",    en: "Linux", ar: "نظام لينكس", topicEn: "Command line, permissions, processes and scripting", topicAr: "سطر الأوامر والصلاحيات والعمليات وكتابة السكربتات" },
+  networking:         { cat: "infra",    en: "Networking fundamentals", ar: "أساسيات الشبكات", topicEn: "TCP/IP, DNS, subnets and the OSI model", topicAr: "بروتوكول TCP/IP ونظام DNS والشبكات الفرعية ونموذج OSI" },
+  cloud_platforms:    { cat: "infra",    en: "Cloud platforms", ar: "المنصات السحابية", topicEn: "Core services of AWS, Azure or Google Cloud", topicAr: "الخدمات الأساسية في AWS أو Azure أو Google Cloud" },
+  containers:         { cat: "infra",    en: "Containers (Docker)", ar: "الحاويات (Docker)", topicEn: "Docker images and basic Kubernetes concepts", topicAr: "صور Docker ومفاهيم Kubernetes الأساسية" },
+  iac:                { cat: "infra",    en: "Infrastructure as code", ar: "البنية التحتية كرمز", topicEn: "Terraform or similar tools", topicAr: "أداة Terraform أو أدوات مشابهة" },
+  ci_cd:              { cat: "infra",    en: "CI/CD pipelines", ar: "خطوط CI/CD", topicEn: "Automated build, test and deploy pipelines", topicAr: "خطوط آلية للبناء والاختبار والنشر" },
+  routing_switching:  { cat: "infra",    en: "Routing & switching", ar: "التوجيه والتحويل", topicEn: "VLANs, routing protocols and device configuration", topicAr: "الشبكات المحلية الافتراضية VLAN وبروتوكولات التوجيه وإعداد الأجهزة" },
+  database_design:    { cat: "infra",    en: "Database design", ar: "تصميم قواعد البيانات", topicEn: "Normalization, keys and ER diagrams", topicAr: "التطبيع والمفاتيح ومخططات الكيانات والعلاقات" },
+  backup_recovery:    { cat: "infra",    en: "Backup & recovery", ar: "النسخ الاحتياطي والاستعادة", topicEn: "Backup strategies and restore testing", topicAr: "استراتيجيات النسخ الاحتياطي واختبار الاستعادة" },
+  performance_tuning: { cat: "infra",    en: "Performance tuning", ar: "تحسين الأداء", topicEn: "Indexes and query execution plans", topicAr: "الفهارس وخطط تنفيذ الاستعلامات" },
+  operating_systems:  { cat: "infra",    en: "Operating systems support", ar: "دعم أنظمة التشغيل", topicEn: "Installing and configuring Windows and macOS", topicAr: "تثبيت أنظمة Windows وmacOS وإعدادها" },
+  security_basics:    { cat: "security", en: "Security fundamentals", ar: "أساسيات الأمن السيبراني", topicEn: "Common threats, access control and encryption basics", topicAr: "التهديدات الشائعة والتحكم في الوصول وأساسيات التشفير" },
+  incident_response:  { cat: "security", en: "Incident response", ar: "الاستجابة للحوادث", topicEn: "Log analysis and the incident response lifecycle", topicAr: "تحليل السجلات ومراحل الاستجابة للحوادث" },
+  network_security:   { cat: "security", en: "Network security", ar: "أمن الشبكات", topicEn: "Firewalls, VPNs and secure network design", topicAr: "الجدران النارية وشبكات VPN والتصميم الآمن للشبكات" },
+  requirements:       { cat: "business", en: "Requirements analysis", ar: "تحليل المتطلبات", topicEn: "User stories, interviews and acceptance criteria", topicAr: "قصص المستخدم والمقابلات ومعايير القبول" },
+  process_modeling:   { cat: "business", en: "Process modeling", ar: "نمذجة العمليات", topicEn: "Flowcharts and BPMN diagrams", topicAr: "المخططات الانسيابية ومخططات BPMN" },
+  communication:      { cat: "business", en: "Communication", ar: "مهارات التواصل", topicEn: "Clear writing, presenting and working with stakeholders", topicAr: "الكتابة الواضحة والعرض والتواصل مع أصحاب المصلحة" },
+  troubleshooting:    { cat: "business", en: "Troubleshooting", ar: "حل المشكلات التقنية", topicEn: "A step-by-step method for diagnosing problems", topicAr: "منهجية خطوة بخطوة لتشخيص المشكلات" }
+};
+
+const REQUIRED = {
+  "Data Analyst":           ["sql", "excel", "dataviz", "statistics"],
+  "Programmer":             ["programming", "dsa", "git", "testing", "sql"],
+  "Cybersecurity":          ["networking", "security_basics", "linux", "incident_response"],
+  "AI":                     ["python", "math", "ml", "deep_learning", "data_prep", "mlops"],
+  "Cloud":                  ["cloud_platforms", "linux", "networking", "containers", "iac"],
+  "Data Scientist":         ["python", "statistics", "ml", "sql", "data_prep", "dataviz"],
+  "Software Developer":     ["programming", "web_dev", "apis", "git", "testing"],
+  "Business Analyst":       ["requirements", "process_modeling", "excel", "communication"],
+  "DevOps Engineer":        ["linux", "ci_cd", "containers", "iac", "cloud_platforms"],
+  "Network Engineer":       ["networking", "routing_switching", "network_security", "troubleshooting"],
+  "Database Administrator": ["sql", "database_design", "backup_recovery", "performance_tuning", "linux"],
+  "IT Support Specialist":  ["troubleshooting", "operating_systems", "communication"]
+};
+
+const PORTFOLIO = {
+  "Data Analyst": [["A dashboard for a public sales or survey dataset that presents three clear findings", "لوحة معلومات لبيانات مبيعات أو استبيان عامة تعرض ثلاث نتائج واضحة"], ["An SQL analysis report that answers five business questions", "تقرير تحليل بلغة SQL يجيب عن خمسة أسئلة عمل"]],
+  "Programmer": [["A command-line tool, such as an expense tracker, with unit tests", "أداة سطر أوامر، مثل متتبع للمصروفات، مع اختبارات وحدات"], ["Solutions to 20 algorithm problems with short explanations on GitHub", "حلول 20 مسألة خوارزميات مع شرح مختصر على GitHub"]],
+  "Cybersecurity": [["A home lab where you analyse logs and document a simulated incident", "مختبر منزلي تحلّل فيه السجلات وتوثّق حادثة محاكاة"], ["A security checklist and hardening guide for a Linux server", "قائمة تحقق ودليل تقوية أمنية لخادم لينكس"]],
+  "AI": [["An image or text classifier with an evaluation report", "نموذج لتصنيف الصور أو النصوص مع تقرير تقييم"], ["A small model deployed as a web API", "نموذج صغير منشور كواجهة API على الويب"]],
+  "Cloud": [["A static website hosted on a cloud platform", "موقع ثابت مستضاف على منصة سحابية"], ["A containerized app deployed with infrastructure as code", "تطبيق في حاوية منشور باستخدام البنية التحتية كرمز"]],
+  "Data Scientist": [["An end-to-end prediction project: data cleaning, model and results", "مشروع تنبؤ متكامل: تنظيف البيانات والنموذج والنتائج"], ["A notebook that explains an analysis with clear charts", "دفتر يشرح تحليلًا برسوم بيانية واضحة"]],
+  "Software Developer": [["A full web app with login and a database", "تطبيق ويب متكامل مع تسجيل دخول وقاعدة بيانات"], ["A documented and tested REST API", "واجهة REST موثّقة ومختبرة"]],
+  "Business Analyst": [["A requirements document and user stories for an app idea", "وثيقة متطلبات وقصص مستخدم لفكرة تطبيق"], ["An as-is and to-be process map for a real service", "خريطة للعملية الحالية والمقترحة لخدمة حقيقية"]],
+  "DevOps Engineer": [["A CI/CD pipeline that tests and deploys a small app", "خط CI/CD يختبر تطبيقًا صغيرًا وينشره"], ["A project packaged in Docker with documented setup steps", "مشروع مجهّز في حاوية Docker مع توثيق خطوات الإعداد"]],
+  "Network Engineer": [["A simulated network design with VLANs in Packet Tracer", "تصميم شبكة محاكاة مع شبكات VLAN في Packet Tracer"], ["A troubleshooting log of common network problems and their fixes", "سجل لمشكلات الشبكات الشائعة وطرق حلها"]],
+  "Database Administrator": [["A normalised database design for a small business", "تصميم قاعدة بيانات مطبّعة لمنشأة صغيرة"], ["A backup and restore runbook with a tested restore", "دليل تشغيل للنسخ الاحتياطي والاستعادة مع استعادة مجرّبة"]],
+  "IT Support Specialist": [["A help-desk knowledge base with ten solved problems", "قاعدة معرفة للدعم الفني تضم عشر مشكلات محلولة"], ["A setup guide for a new employee's laptop", "دليل إعداد جهاز موظف جديد"]]
+};
+
+
+const CATEGORIES = {
+  data: ["Data", "البيانات"], ai: ["Artificial intelligence", "الذكاء الاصطناعي"], dev: ["Software development", "تطوير البرمجيات"],
+  infra: ["Infrastructure & systems", "البنية التحتية والأنظمة"], security: ["Security", "الأمن"], business: ["Business & support", "الأعمال والدعم"]
+};
+
+
+const GT = {
+  en: {
+    navMatches: "Job titles for you",
+    gWelcomeTitle: "Your personal career dashboard",
+    gWelcomeText: "Use a demo account, choose your target job, your skills, your expected salary and your city, and see the job titles that match you, the opportunities in your field, your skill gap and a 30-day plan.",
+    createDemo: "Create a demo account",
+    gDemoNote: "Demo only: no password, no real authentication. Accounts are saved only in this browser. Do not enter real personal information.",
+    expSalary: "Expected monthly salary (SAR)", expSalaryHelp: "Compared with the salary of each specialization in the dataset.",
+    city: "Preferred city", cityHelp: "Saved in your profile. The dataset has no city data, so the city does not change any figures.",
+    matchesTitle: "Job titles that match you", matchesText: (c) => `Based on your skills and your expected salary. Preferred city: ${c}.`,
+    matchDef: "Skill match = share of each specialization's reference skills that you selected. Salary check = whether the dataset salary reaches your expected salary. The skill names are an educational reference list, not part of the dataset.",
+    best: "Best matches", chosen: "Your target job", meets: "Meets your expected salary", below: (d) => `${d} SAR below your expectation`,
+    salaryLbl: "Salary (dataset)", matchLbl: "Skill match", perGrad: "Opportunities per graduate",
+    matchCols: ["Job title (specialization)", "Skill match", "Salary (SAR)", "Salary check", "Opportunities", "Graduates", "Opportunities per graduate"],
+    matchChart: "Skill match by specialization", matchChartSub: "Your target job is highlighted.",
+    noSkills: "You have not selected any skills yet, so every skill match is 0%. Add skills in your profile.",
+    expLine: "Your expected salary",
+    kSalExp: (e, d) => d >= 0 ? `Your expectation: <b>${e}</b> · met` : `Your expectation: <b>${e}</b> · ${fmt(-d)} below`,
+    dashCity: (c) => `Preferred city: ${c} (the dataset has no city data).`,
+    basedMatch: "Based on: your best-matching specializations", basedSalary: "Based on: your expected salary",
+    salaryMeets: (s, sal, e) => `In the educational dataset, ${s} has a salary of ${sal} SAR, which meets your expectation of ${e} SAR.`,
+    salaryBelow: (s, sal, e, list) => `In the educational dataset, ${s} has a salary of ${sal} SAR, below your expectation of ${e} SAR.` + (list ? ` Specializations that reach it: ${list}.` : " No specialization in the dataset reaches it."),
+    brand: "Masar Demo Dashboard",
+    banner: "Prototype for demonstration: accounts are stored only in this browser. No real authentication. All figures come from a synthetic educational dataset.",
+    lang: "عربي",
+    navDashboard: "My dashboard", navGap: "Skill gap", navGuidance: "Career plan", navExplore: "Explore", navProfile: "Profile",
+    logout: "Log out", signup: "Sign up", login: "Log in",
+    heroTitle: "Plan your first career steps with clear information",
+    heroText: "Choose your specialization, add your skills and goals, and get a personal dashboard, a skill-gap analysis and a 30-day development plan.",
+    tryDemo: "Try the demo account",
+    heroCard: "Example: Data Analyst", heroOpp: "Opportunities", heroGrad: "Graduates", heroSkills: "Required skills", heroPill: "Educational data",
+    f1t: "Know your specialization", f1d: "Opportunities, graduates, salary and required skills for 12 specializations, compared side by side.",
+    f2t: "See your skill gap", f2d: "Compare the skills you have with a reference list for your specialization.",
+    f3t: "Follow a 30-day plan", f3d: "Practical, transparent steps based on your profile: what to learn, what to build and how to apply.",
+    welcomeNote: "This website is an educational prototype. Its numbers come from a synthetic dataset and are not real labor-market statistics.",
+    signupTitle: "Create a demo account", signupText: "Your account is saved only in this browser. No password is needed, and nothing is sent anywhere.",
+    nameLabel: "Display name", nameHelp: "A first name or nickname is enough. Do not enter sensitive personal information.",
+    userLabel: "Username", userHelp: "3–20 letters, numbers or underscores.",
+    createBtn: "Create account", haveAccount: "Already have a demo account?", noAccount: "No demo account yet?",
+    loginTitle: "Log in", loginText: "Enter the username of a demo account created in this browser.",
+    loginBtn: "Log in", or: "or",
+    errName: "Please enter a display name.", errUser: "Use 3–20 letters, numbers or underscores.", errTaken: "This username already exists in this browser. Log in instead.",
+    errNotFound: "No demo account with this username in this browser.", errStorage: "This browser blocks local storage, so the account will last only until the page is closed.",
+    profileTitle: "Your graduate profile", profileText: "These answers personalise your dashboard and recommendations. You can edit them at any time.",
+    spec: "Target job (specialization)", specChoose: "Choose your target job",
+    grad: "Graduation status", exp: "Experience level", skills: "Current skills", skillsHelp: "Select only the skills you already have.",
+    interests: "Areas of interest", interestsHelp: "Used to suggest related specializations.",
+    location: "Preferred work location (optional)", locationHelp: "Saved in your profile only. The dataset has no location data, so it does not change any figures.",
+    goal: "Career goal", save: "Save and view results", cancel: "Cancel", errSpec: "Please choose a specialization.",
+    hello: (n) => `Welcome, ${n}`,
+    dashText: (s) => `Your dashboard for ${s}. Figures are from the educational dataset.`,
+    dataNote: "All figures on this page come from a synthetic educational dataset (12 specializations) and are not real labor-market statistics.",
+    kOpp: "Opportunities", kGrad: "Graduates", kRatio: "Opportunities per graduate", kSal: "Salary (SAR)", kSkills: "Required skills",
+    rank: (r) => `Rank <b>${r}</b> of 12`, avgCmp: (a) => `Average of 12: <b>${a}</b>`,
+    chartOppGrad: "Opportunities and graduates by specialization", chartOppGradSub: "Your specialization is highlighted. Every specialization has more opportunities than graduates in this dataset.",
+    chartSal: "Salary comparison", chartSalSub: "Salary for each specialization. The dashed line is the average of all 12.",
+    chartSkills: "Required skills comparison", chartSkillsSub: "Number of required skills for each specialization.",
+    chartRel: "Opportunities vs graduates", chartRelSub: "Each point is one specialization. Specializations with more opportunities also tend to have more graduates.",
+    corr: (r) => `Correlation across the 12 specializations: <b dir="ltr">${r}</b>`,
+    yours: "Your specialization", average: "Average of 12",
+    src: "Source: project analysis notebook · synthetic educational data",
+    nextGap: "View your skill gap", nextPlan: "View your career plan",
+    gapTitle: "Skill gap analysis", gapText: (s) => `Your selected skills compared with the reference skills for ${s}.`,
+    refNote: (n) => `The dataset gives the number of required skills (${n}). The skill names are an educational reference list prepared for this prototype; they are not part of the dataset or verified market requirements.`,
+    haveOf: (h, n) => `${h} of ${n} skills`,
+    have: "You have it", need: "To develop", learn: "Suggested learning topic",
+    extraTitle: "Your other skills", extraNone: "No other skills selected.",
+    matchTitle: "How your skills match each specialization", matchSub: "Share of each specialization's reference skills that you selected.",
+    gapEmpty: "You have selected all reference skills for your specialization. See the career plan for next steps.",
+    planTitle: "Your career plan", planText: "Recommendations generated from your profile. Each item shows what it is based on.",
+    planNote: "These are educational recommendations, not verified labor-market information. They do not predict job vacancies or guarantee salaries.",
+    prioTitle: "Skills to prioritise", prioNone: "You have all reference skills for your specialization. Deepen them with advanced projects.",
+    topicsTitle: "Suggested learning topics", portfolioTitle: "Portfolio project ideas", stepsTitle: "Steps to improve your employability",
+    relatedTitle: "Other job titles that match your skills", relatedNone: "Select skills in your profile to see other matching job titles.",
+    relCols: ["Specialization", "Opportunities", "Salary (SAR)", "Your skill match"],
+    planWeeks: "Your 30-day plan", week: (n) => `Week ${n}`,
+    basedReq: "Based on: required skill you did not select", basedInterest: "Based on: your interests", basedSpec: "Based on: your specialization",
+    basedExp: "Based on: your experience level", basedGrad: "Based on: your graduation status", basedGoal: "Based on: your career goal", basedData: "Based on: educational dataset",
+    exploreTitle: "Explore specializations", exploreText: "Compare any two specializations, or view all 12 by one measure.",
+    compareA: "Specialization A", compareB: "Specialization B", measure: "Measure",
+    mOpp: "Opportunities", mGrad: "Graduates", mSal: "Salary (SAR)", mSkills: "Required skills", mRatio: "Opportunities per graduate",
+    allTitle: (m) => `${m}: all 12 specializations`, sortedNote: "Sorted from highest to lowest. Your specialization is highlighted.",
+    refSkills: "Reference skills",
+    refShort: "Skill names are an educational reference list prepared for this prototype, not part of the dataset.",
+    footer: "Job Opportunities for Fresh Graduates · Educational prototype · All data is synthetic and does not represent actual labor-market statistics.",
+    weekTasks: {
+      learn: (s, t) => `Learn the basics of ${s}: ${t}.`,
+      practise: (s) => `Complete three short practice exercises using ${s}.`,
+      deepen: (s) => `Deepen your strongest skill for ${s} with one advanced tutorial.`,
+      build: (p) => `Build a portfolio project: ${p}.`,
+      publish: "Publish the project on GitHub or a portfolio page with a short description of the problem, method and result.",
+      cv: (s) => `Update your CV and professional profile for ${s}, listing your new skills and project.`,
+      ask: "Ask a lecturer, mentor or peer to review your CV and project.",
+      apply: "Apply to at least five suitable opportunities, or one internship programme, using your updated CV.",
+      studyPlan: "Shortlist study programmes or courses that cover your remaining skill gaps.",
+      freelance: "Write a short service description based on your project and share it on a freelancing platform.",
+      grow: "Present what you learned to your manager and agree on a next development goal."
+    },
+    steps: {
+      none: "Gain your first practical experience through an internship, training programme or volunteer project, and record what you did.",
+      internship: "Turn your internship tasks into short case studies: the problem, what you did and the result.",
+      worked: "Add measurable results to your CV, such as reports delivered or time saved.",
+      final_year: "Present your graduation project as the main piece in your portfolio.",
+      over_year: "Show recent learning, such as a course or project from the last few months, to cover the time since graduation.",
+      searching: "Apply regularly while you build skills, and set a weekly target for applications.",
+      first_job: (s) => `Prepare a one-page CV tailored to ${s}, with a link to your portfolio.`,
+      internshipGoal: "Look for internship and cooperative-training opportunities, and prepare a short introduction message.",
+      switch: (s) => `Compare ${s} with the related specializations below and note which of your skills transfer.`,
+      growGoal: "Agree on one development goal with your manager and review your progress every month.",
+      study: "Choose study topics that close the skill gaps listed on the skill-gap page.",
+      freelanceGoal: "Publish two portfolio projects and describe them as services you can offer.",
+      dataBelow: (s, r, a) => `In the educational dataset, ${s} has ${r} opportunities per graduate, below the average of ${a}. A strong portfolio helps you stand out.`,
+      dataAbove: (s, r, a) => `In the educational dataset, ${s} has ${r} opportunities per graduate, above the average of ${a}. Treat this as encouragement, not a guarantee.`
+    }
+  },
+  ar: {
+    navMatches: "المسميات المناسبة لك",
+    gWelcomeTitle: "لوحتك المهنية الشخصية",
+    gWelcomeText: "استخدم حسابًا تجريبيًا، واختر وظيفتك المستهدفة ومهاراتك وراتبك المتوقع ومدينتك، لترى المسميات الوظيفية المناسبة لك والفرص في مجالك وفجوة مهاراتك وخطة لمدة 30 يومًا.",
+    createDemo: "إنشاء حساب تجريبي",
+    gDemoNote: "للعرض فقط: لا كلمة مرور ولا تسجيل دخول حقيقي. تُحفظ الحسابات في هذا المتصفح فقط. لا تُدخل معلومات شخصية حقيقية.",
+    expSalary: "الراتب الشهري المتوقع (ريال)", expSalaryHelp: "يُقارن براتب كل تخصص في البيانات.",
+    city: "المدينة المفضلة", cityHelp: "تُحفظ في ملفك. لا تحتوي البيانات على معلومات عن المدن، لذا لا تغيّر المدينة أي رقم.",
+    matchesTitle: "المسميات الوظيفية المناسبة لك", matchesText: (c) => `بناءً على مهاراتك وراتبك المتوقع. المدينة المفضلة: ${c}.`,
+    matchDef: "التوافق في المهارات = نسبة المهارات المرجعية لكل تخصص التي اخترتها. فحص الراتب = هل يصل راتب التخصص في البيانات إلى راتبك المتوقع. أسماء المهارات قائمة مرجعية تعليمية وليست جزءًا من البيانات.",
+    best: "الأكثر توافقًا", chosen: "وظيفتك المستهدفة", meets: "يحقق راتبك المتوقع", below: (d) => `أقل من توقعك بـ ${d} ريال`,
+    salaryLbl: "الراتب (البيانات)", matchLbl: "التوافق في المهارات", perGrad: "الفرص لكل خريج",
+    matchCols: ["المسمى الوظيفي (التخصص)", "التوافق في المهارات", "الراتب (ريال)", "فحص الراتب", "الفرص الوظيفية", "الخريجون", "الفرص لكل خريج"],
+    matchChart: "التوافق في المهارات حسب التخصص", matchChartSub: "وظيفتك المستهدفة مميّزة في الرسم.",
+    noSkills: "لم تختر أي مهارات بعد، لذا نسبة التوافق 0% في كل التخصصات. أضف مهاراتك في ملفك.",
+    expLine: "راتبك المتوقع",
+    kSalExp: (e, d) => d >= 0 ? `توقعك: <b>${e}</b> · يتحقق` : `توقعك: <b>${e}</b> · أقل بـ ${fmt(-d)}`,
+    dashCity: (c) => `المدينة المفضلة: ${c} (لا تحتوي البيانات على معلومات عن المدن).`,
+    basedMatch: "الأساس: التخصصات الأكثر توافقًا مع مهاراتك", basedSalary: "الأساس: راتبك المتوقع",
+    salaryMeets: (s, sal, e) => `في البيانات التعليمية، راتب ${s} هو ${sal} ريال، وهو يحقق توقعك البالغ ${e} ريال.`,
+    salaryBelow: (s, sal, e, list) => `في البيانات التعليمية، راتب ${s} هو ${sal} ريال، وهو أقل من توقعك البالغ ${e} ريال.` + (list ? ` التخصصات التي تصل إليه: ${list}.` : " لا يوجد تخصص في البيانات يصل إليه."),
+    brand: "لوحة مسار التجريبية",
+    banner: "نموذج أولي للعرض: الحسابات محفوظة في هذا المتصفح فقط، ولا يوجد تسجيل دخول حقيقي. جميع الأرقام من بيانات تعليمية اصطناعية.",
+    lang: "English",
+    navDashboard: "لوحتي", navGap: "فجوة المهارات", navGuidance: "خطتي المهنية", navExplore: "استكشاف التخصصات", navProfile: "الملف الشخصي",
+    logout: "تسجيل الخروج", signup: "إنشاء حساب", login: "تسجيل الدخول",
+    heroTitle: "خطّط لخطواتك المهنية الأولى بمعلومات واضحة",
+    heroText: "اختر تخصصك وأضف مهاراتك وأهدافك، لتحصل على لوحة شخصية وتحليل لفجوة المهارات وخطة تطوير لمدة 30 يومًا.",
+    tryDemo: "جرّب الحساب التجريبي",
+    heroCard: "مثال: محلل بيانات", heroOpp: "الفرص الوظيفية", heroGrad: "الخريجون", heroSkills: "المهارات المطلوبة", heroPill: "بيانات تعليمية",
+    f1t: "اعرف تخصصك", f1d: "الفرص الوظيفية والخريجون والراتب والمهارات المطلوبة في 12 تخصصًا، مع المقارنة بينها.",
+    f2t: "اكتشف فجوة مهاراتك", f2d: "قارن مهاراتك الحالية بقائمة مرجعية لمهارات تخصصك.",
+    f3t: "اتبع خطة 30 يومًا", f3d: "خطوات عملية وواضحة مبنية على ملفك: ماذا تتعلم، وماذا تبني، وكيف تتقدم للفرص.",
+    welcomeNote: "هذا الموقع نموذج تعليمي أولي، وأرقامه مأخوذة من بيانات اصطناعية وليست إحصاءات حقيقية لسوق العمل.",
+    signupTitle: "إنشاء حساب تجريبي", signupText: "يُحفظ حسابك في هذا المتصفح فقط. لا حاجة إلى كلمة مرور، ولا يُرسل أي شيء إلى أي مكان.",
+    nameLabel: "الاسم الظاهر", nameHelp: "يكفي الاسم الأول أو لقب. لا تُدخل معلومات شخصية حساسة.",
+    userLabel: "اسم المستخدم", userHelp: "من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية.",
+    createBtn: "إنشاء الحساب", haveAccount: "لديك حساب تجريبي؟", noAccount: "ليس لديك حساب تجريبي؟",
+    loginTitle: "تسجيل الدخول", loginText: "أدخل اسم مستخدم لحساب تجريبي أُنشئ في هذا المتصفح.",
+    loginBtn: "دخول", or: "أو",
+    errName: "يرجى إدخال الاسم الظاهر.", errUser: "استخدم من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية.", errTaken: "اسم المستخدم موجود في هذا المتصفح. سجّل الدخول بدلًا من ذلك.",
+    errNotFound: "لا يوجد حساب تجريبي بهذا الاسم في هذا المتصفح.", errStorage: "هذا المتصفح يمنع التخزين المحلي، لذا سيبقى الحساب حتى إغلاق الصفحة فقط.",
+    profileTitle: "ملفك كخريج", profileText: "تُستخدم هذه الإجابات لتخصيص لوحتك وتوصياتك، ويمكنك تعديلها في أي وقت.",
+    spec: "الوظيفة المستهدفة (التخصص)", specChoose: "اختر وظيفتك المستهدفة",
+    grad: "حالة التخرج", exp: "مستوى الخبرة", skills: "مهاراتك الحالية", skillsHelp: "اختر فقط المهارات التي تمتلكها بالفعل.",
+    interests: "مجالات الاهتمام", interestsHelp: "تُستخدم لاقتراح تخصصات مرتبطة.",
+    location: "مكان العمل المفضل (اختياري)", locationHelp: "يُحفظ في ملفك فقط. لا تحتوي البيانات على معلومات عن المواقع، لذا لا يغيّر أي رقم.",
+    goal: "هدفك المهني", save: "حفظ وعرض النتائج", cancel: "إلغاء", errSpec: "يرجى اختيار التخصص.",
+    hello: (n) => `مرحبًا، ${n}`,
+    dashText: (s) => `لوحتك لتخصص ${s}. الأرقام مأخوذة من البيانات التعليمية.`,
+    dataNote: "جميع الأرقام في هذه الصفحة مأخوذة من بيانات تعليمية اصطناعية (12 تخصصًا) وليست إحصاءات حقيقية لسوق العمل.",
+    kOpp: "الفرص الوظيفية", kGrad: "الخريجون", kRatio: "الفرص لكل خريج", kSal: "الراتب (ريال)", kSkills: "المهارات المطلوبة",
+    rank: (r) => `الترتيب <b>${r}</b> من 12`, avgCmp: (a) => `متوسط التخصصات الـ12: <b>${a}</b>`,
+    chartOppGrad: "الفرص الوظيفية والخريجون حسب التخصص", chartOppGradSub: "تخصصك مميّز في الرسم. في هذه البيانات، الفرص الوظيفية أكثر من الخريجين في كل التخصصات.",
+    chartSal: "مقارنة الرواتب", chartSalSub: "راتب كل تخصص. الخط المتقطع يمثل متوسط التخصصات الـ12.",
+    chartSkills: "مقارنة المهارات المطلوبة", chartSkillsSub: "عدد المهارات المطلوبة لكل تخصص.",
+    chartRel: "الفرص الوظيفية مقابل الخريجين", chartRelSub: "كل نقطة تمثل تخصصًا واحدًا. التخصصات ذات الفرص الأكثر يكون عدد خريجيها أكبر غالبًا.",
+    corr: (r) => `معامل الارتباط عبر التخصصات الـ12: <b dir="ltr">${r}</b>`,
+    yours: "تخصصك", average: "متوسط التخصصات الـ12",
+    src: "المصدر: دفتر تحليل المشروع · بيانات تعليمية اصطناعية",
+    nextGap: "عرض فجوة المهارات", nextPlan: "عرض خطتي المهنية",
+    gapTitle: "تحليل فجوة المهارات", gapText: (s) => `مهاراتك المختارة مقارنة بالمهارات المرجعية لتخصص ${s}.`,
+    refNote: (n) => `تحدد البيانات عدد المهارات المطلوبة (${n}). أما أسماء المهارات فهي قائمة مرجعية تعليمية أُعدّت لهذا النموذج، وليست جزءًا من البيانات ولا متطلبات سوق موثّقة.`,
+    haveOf: (h, n) => `${h} من ${n} مهارات`,
+    have: "متوفرة لديك", need: "بحاجة إلى تطوير", learn: "موضوع تعلّم مقترح",
+    extraTitle: "مهاراتك الأخرى", extraNone: "لم تختر مهارات أخرى.",
+    matchTitle: "مدى توافق مهاراتك مع كل تخصص", matchSub: "نسبة المهارات المرجعية لكل تخصص التي اخترتها.",
+    gapEmpty: "اخترت جميع المهارات المرجعية لتخصصك. اطّلع على خطتك المهنية للخطوات التالية.",
+    planTitle: "خطتك المهنية", planText: "توصيات مبنية على ملفك، ويظهر بجانب كل توصية الأساس الذي بُنيت عليه.",
+    planNote: "هذه توصيات تعليمية وليست معلومات موثّقة عن سوق العمل، ولا تتنبأ بالوظائف الشاغرة ولا تضمن أي راتب.",
+    prioTitle: "مهارات ذات أولوية", prioNone: "لديك جميع المهارات المرجعية لتخصصك. عمّقها بمشروعات متقدمة.",
+    topicsTitle: "موضوعات تعلّم مقترحة", portfolioTitle: "أفكار لمشروعات ملف الأعمال", stepsTitle: "خطوات لتحسين فرص توظيفك",
+    relatedTitle: "مسميات وظيفية أخرى تناسب مهاراتك", relatedNone: "اختر مهاراتك في ملفك لعرض المسميات الأخرى المناسبة لك.",
+    relCols: ["التخصص", "الفرص الوظيفية", "الراتب (ريال)", "توافق مهاراتك"],
+    planWeeks: "خطتك لمدة 30 يومًا", week: (n) => `الأسبوع ${n}`,
+    basedReq: "الأساس: مهارة مطلوبة لم تخترها", basedInterest: "الأساس: اهتماماتك", basedSpec: "الأساس: تخصصك",
+    basedExp: "الأساس: مستوى خبرتك", basedGrad: "الأساس: حالة تخرجك", basedGoal: "الأساس: هدفك المهني", basedData: "الأساس: البيانات التعليمية",
+    exploreTitle: "استكشاف التخصصات", exploreText: "قارن بين أي تخصصين، أو اعرض التخصصات الـ12 حسب مقياس واحد.",
+    compareA: "التخصص الأول", compareB: "التخصص الثاني", measure: "المقياس",
+    mOpp: "الفرص الوظيفية", mGrad: "الخريجون", mSal: "الراتب (ريال)", mSkills: "المهارات المطلوبة", mRatio: "الفرص لكل خريج",
+    allTitle: (m) => `${m}: جميع التخصصات الـ12`, sortedNote: "مرتبة من الأعلى إلى الأدنى، وتخصصك مميّز.",
+    refSkills: "المهارات المرجعية",
+    refShort: "أسماء المهارات قائمة مرجعية تعليمية أُعدّت لهذا النموذج، وليست جزءًا من البيانات.",
+    footer: "الفرص الوظيفية للخريجين الجدد · نموذج تعليمي أولي · جميع البيانات اصطناعية ولا تمثل إحصاءات فعلية لسوق العمل.",
+    weekTasks: {
+      learn: (s, t) => `تعلّم أساسيات ${s}: ${t}.`,
+      practise: (s) => `أنجز ثلاثة تمارين قصيرة باستخدام ${s}.`,
+      deepen: (s) => `عمّق أقوى مهاراتك في تخصص ${s} من خلال درس متقدم واحد.`,
+      build: (p) => `ابنِ مشروعًا لملف أعمالك: ${p}.`,
+      publish: "انشر المشروع على GitHub أو صفحة أعمالك مع وصف قصير للمشكلة والطريقة والنتيجة.",
+      cv: (s) => `حدّث سيرتك الذاتية وملفك المهني لتخصص ${s}، مع ذكر مهاراتك ومشروعك الجديد.`,
+      ask: "اطلب من أستاذ أو مرشد أو زميل مراجعة سيرتك الذاتية ومشروعك.",
+      apply: "تقدّم إلى خمس فرص مناسبة على الأقل، أو إلى برنامج تدريب واحد، بسيرتك الذاتية المحدّثة.",
+      studyPlan: "اختر برامج دراسية أو دورات تغطي فجوات المهارات المتبقية.",
+      freelance: "اكتب وصفًا قصيرًا لخدمة مبنية على مشروعك وانشره على منصة للعمل الحر.",
+      grow: "اعرض ما تعلمته على مديرك واتفقا على هدف التطوير التالي."
+    },
+    steps: {
+      none: "اكتسب أول خبرة عملية من خلال تدريب أو برنامج تدريبي أو مشروع تطوعي، ووثّق ما قمت به.",
+      internship: "حوّل مهامك في التدريب إلى دراسات حالة قصيرة: المشكلة، وما قمت به، والنتيجة.",
+      worked: "أضف إلى سيرتك الذاتية نتائج قابلة للقياس، مثل التقارير المنجزة أو الوقت الموفَّر.",
+      final_year: "اعرض مشروع تخرجك بوصفه العمل الأهم في ملف أعمالك.",
+      over_year: "أظهر تعلّمًا حديثًا، مثل دورة أو مشروع من الأشهر الأخيرة، ليغطي الفترة منذ تخرجك.",
+      searching: "تقدّم على الفرص بانتظام أثناء بناء مهاراتك، وحدّد هدفًا أسبوعيًا لعدد الطلبات.",
+      first_job: (s) => `جهّز سيرة ذاتية من صفحة واحدة موجّهة لتخصص ${s}، مع رابط لملف أعمالك.`,
+      internshipGoal: "ابحث عن فرص التدريب والتدريب التعاوني، وجهّز رسالة تعريفية قصيرة.",
+      switch: (s) => `قارن ${s} بالتخصصات المرتبطة أدناه، وحدّد مهاراتك القابلة للنقل.`,
+      growGoal: "اتفق مع مديرك على هدف تطوير واحد، وراجع تقدمك كل شهر.",
+      study: "اختر موضوعات دراسة تسد فجوات المهارات المذكورة في صفحة فجوة المهارات.",
+      freelanceGoal: "انشر مشروعين في ملف أعمالك، وصِفهما كخدمات يمكنك تقديمها.",
+      dataBelow: (s, r, a) => `في البيانات التعليمية، لدى ${s} ${r} فرصة لكل خريج، وهذا أقل من المتوسط البالغ ${a}. ملف أعمال قوي يساعدك على التميّز.`,
+      dataAbove: (s, r, a) => `في البيانات التعليمية، لدى ${s} ${r} فرصة لكل خريج، وهذا أعلى من المتوسط البالغ ${a}. اعتبر ذلك دافعًا وليس ضمانًا.`
+    }
+  }
+};
+
+
+const SPECS = DATA.map(d => d.job_title);
+const byName = Object.fromEntries(DATA.map(d => [d.job_title, d]));
+const ratio = (d) => d.opportunities / d.graduates;
+const AVG_RATIO = DATA.reduce((s, d) => s + d.opportunities, 0) / DATA.reduce((s, d) => s + d.graduates, 0);
+const rankOf = (spec, key) => [...DATA].sort((a, b) => b[key] - a[key]).findIndex(d => d.job_title === spec) + 1;
+const skillMatch = (spec, owned) => {
+  const req = REQUIRED[spec];
+  return req.filter(s => owned.includes(s)).length / req.length;
+};
+
+
+/* ===== Storage and demo authentication (replace with API calls when a backend exists) ===== */
+const Store = (() => {
+  const memory = {};
+  let available = true;
+  try { const k = "__jofg_test__"; localStorage.setItem(k, "1"); localStorage.removeItem(k); } catch (e) { available = false; }
+  return {
+    available,
+    get(key, fallback) {
+      try { const v = available ? localStorage.getItem(key) : memory[key]; return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      const v = JSON.stringify(value);
+      try { if (available) localStorage.setItem(key, v); else memory[key] = v; } catch (e) { memory[key] = v; }
+    },
+    remove(key) { try { if (available) localStorage.removeItem(key); } catch (e) {} delete memory[key]; }
+  };
+})();
+
+const Auth = {
+  ACCOUNTS: "jofg_accounts", SESSION: "jofg_session",
+  accounts() { return Store.get(this.ACCOUNTS, {}); },
+  current() { const u = Store.get(this.SESSION, null); return u ? this.accounts()[u] || null : null; },
+  register(name, username) {
+    const accounts = this.accounts();
+    if (accounts[username]) return { ok: false, error: "errTaken" };
+    accounts[username] = { username, name, profile: null, createdAt: new Date().toISOString() };
+    Store.set(this.ACCOUNTS, accounts); Store.set(this.SESSION, username);
+    return { ok: true };
+  },
+  login(username) {
+    if (!this.accounts()[username]) return { ok: false, error: "errNotFound" };
+    Store.set(this.SESSION, username);
+    return { ok: true };
+  },
+  loginDemo() {
+    const accounts = this.accounts();
+    accounts.demo = {
+      username: "demo", name: state.lang === "ar" ? "خريج تجريبي" : "Demo Graduate", createdAt: new Date().toISOString(),
+      profile: { specialization: "Data Analyst", graduation: "recent", experience: "internship", skills: ["excel", "sql", "python"],
+                 expectedSalary: 8000, city: "riyadh", goal: "first_job" }
+    };
+    Store.set(this.ACCOUNTS, accounts); Store.set(this.SESSION, "demo");
+  },
+  saveProfile(profile) {
+    const accounts = this.accounts(), u = Store.get(this.SESSION, null);
+    if (!u || !accounts[u]) return;
+    accounts[u].profile = profile; Store.set(this.ACCOUNTS, accounts);
+  },
+  logout() { Store.remove(this.SESSION); }
+};
+
+
+/* Horizontal bar chart; cfg.highlight marks the user's specialization with a light-pink band */
+function hbarG(host, cfg) {
+  host.innerHTML = "";
+  const W = Math.max(host.clientWidth, 300), narrow = W < 520;
+  const labelW = Math.min(narrow ? 128 : 190, W * 0.38), valPad = 54;
+  const nS = cfg.series.length, barH = nS === 1 ? 18 : 12, gap = 3;
+  const rowH = nS * barH + (nS - 1) * gap + 12, top = 4, axisH = 40;
+  const H = top + cfg.rows.length * rowH + axisH;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria || "" }, host);
+  const plotL = ar() ? valPad : labelW + 10, plotR = ar() ? W - labelW - 10 : W - valPad, plotW = plotR - plotL;
+  const max = cfg.max || Math.max(...cfg.series.flatMap(s => cfg.rows.map(r => s.value(r))), ...(cfg.refLines || []).map(l => l.value)) * 1.05;
+  const { lo, hi, ticks } = niceTicks(0, max, narrow ? 3 : 5);
+  const X = v => { const p = (v - lo) / (hi - lo) * plotW; return ar() ? plotR - p : plotL + p; };
+  const base = X(0), plotBottom = top + cfg.rows.length * rowH;
+  cfg.rows.forEach((r, i) => {
+    if (cfg.highlight && r.job_title === cfg.highlight) {
+      el("rect", { x: 0, y: top + i * rowH + 1, width: W, height: rowH - 2, rx: 6, fill: "#F7E6EF" }, svg);
+    }
+  });
+  ticks.forEach(v => {
+    const x = X(v);
+    el("line", { x1: x, x2: x, y1: top, y2: plotBottom, stroke: "#E3E7EC" }, svg);
+    el("text", { x, y: plotBottom + 16, "text-anchor": "middle", "font-size": 11.5, fill: "#718096" }, svg, fmt(v, cfg.tickDec || 0));
+  });
+  el("line", { x1: base, x2: base, y1: top, y2: plotBottom, stroke: "#718096" }, svg);
+  el("text", { x: (plotL + plotR) / 2, y: plotBottom + 34, "text-anchor": "middle", "font-size": 12.5, fill: "#263238" }, svg, cfg.axisTitle);
+  cfg.rows.forEach((r, i) => {
+    const y0 = top + i * rowH + 6, isMine = cfg.highlight && r.job_title === cfg.highlight;
+    el("text", { x: ar() ? W - 4 : labelW, y: y0 + (rowH - 12) / 2 + 4.5, "text-anchor": "end", "font-size": narrow ? 11.5 : 13,
+      "font-weight": isMine ? 700 : 400, fill: "#263238" }, svg, cfg.label(r));
+    cfg.series.forEach((s, j) => {
+      const v = s.value(r), y = y0 + j * (barH + gap), x = X(v);
+      const fill = typeof s.color === "function" ? s.color(r) : s.color;
+      const rect = el("rect", { x: Math.min(base, x), y, width: Math.max(Math.abs(x - base), 1), height: barH, rx: 3, fill }, svg);
+      bindTip(rect, `<b>${esc(cfg.label(r))}</b><br>${s.name}: ${fmt(v, s.dec || 0)}${s.suffix || ""}`);
+      el("text", { x: ar() ? x - 5 : x + 5, y: y + barH / 2 + 4, "text-anchor": ar() ? "end" : "start", "font-size": 11.5, fill: "#263238" },
+        svg, fmt(v, s.dec || 0) + (s.suffix || ""));
+    });
+  });
+  (cfg.refLines || []).forEach(l => {
+    const x = X(l.value);
+    el("line", { x1: x, x2: x, y1: top, y2: plotBottom, stroke: l.color, "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+  });
+}
+
+function scatterG(host, cfg) {
+  host.innerHTML = "";
+  const W = Math.max(host.clientWidth, 280), H = Math.round(Math.min(360, W * 0.72)), m = { l: 52, r: 16, t: 14, b: 46 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria }, host);
+  const xs = DATA.map(cfg.x), ys = DATA.map(cfg.y);
+  const xt = niceTicks(Math.min(...xs) - 10, Math.max(...xs) + 10, 5), yt = niceTicks(0, Math.max(...ys) * 1.1, 5);
+  const X = v => m.l + (v - xt.lo) / (xt.hi - xt.lo) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - yt.lo) / (yt.hi - yt.lo) * (H - m.t - m.b);
+  xt.ticks.forEach(v => { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "#E3E7EC" }, svg); el("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11.5, fill: "#718096" }, svg, fmt(v)); });
+  yt.ticks.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "#E3E7EC" }, svg); el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11.5, fill: "#718096" }, svg, fmt(v)); });
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", "font-size": 12.5, fill: "#263238" }, svg, cfg.xTitle);
+  el("text", { x: 13, y: (m.t + H - m.b) / 2, "text-anchor": "middle", "font-size": 12.5, fill: "#263238", transform: `rotate(-90 13 ${(m.t + H - m.b) / 2})` }, svg, cfg.yTitle);
+  const mx = mean(xs), my = mean(ys);
+  const slope = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  el("line", { x1: X(xt.lo), y1: Y(my + slope * (xt.lo - mx)), x2: X(xt.hi), y2: Y(my + slope * (xt.hi - mx)), stroke: "#718096", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+  const order = [...DATA].sort((a, b) => (a.job_title === cfg.highlight) - (b.job_title === cfg.highlight));
+  order.forEach(d => {
+    const mine = d.job_title === cfg.highlight, cx = X(cfg.x(d)), cy = Y(cfg.y(d));
+    const dot = el("circle", { cx, cy, r: mine ? 9 : 6.5, fill: mine ? "#D98CB3" : "#3D7C78", "fill-opacity": mine ? 1 : 0.75, stroke: mine ? "#263238" : "#FFFFFF", "stroke-width": mine ? 1.5 : 1 }, svg);
+    bindTip(dot, `<b>${esc(specName(d.job_title))}</b><br>${cfg.xName}: ${fmt(cfg.x(d))}<br>${cfg.yName}: ${fmt(cfg.y(d))}`);
+    if (mine) {
+      const right = cx < W - 150;
+      el("text", { x: right ? cx + 13 : cx - 13, y: cy + 4, "text-anchor": right ? "start" : "end", "font-size": 12.5, "font-weight": 700, fill: "#263238" }, svg, specName(d.job_title));
+    }
+  });
+}
+
+function donut(host, have, total) {
+  host.innerHTML = "";
+  const size = 180, r = 70, c = 2 * Math.PI * r, p = total ? have / total : 0;
+  const svg = el("svg", { viewBox: `0 0 ${size} ${size}`, role: "img", "aria-label": `${have}/${total}` }, host);
+  el("circle", { cx: 90, cy: 90, r, fill: "none", stroke: "#F7E6EF", "stroke-width": 18 }, svg);
+  el("circle", { cx: 90, cy: 90, r, fill: "none", stroke: "#3D7C78", "stroke-width": 18, "stroke-linecap": p > 0 && p < 1 ? "round" : "butt",
+    "stroke-dasharray": `${c * p} ${c}`, transform: "rotate(-90 90 90)" }, svg);
+  el("text", { x: 90, y: 92, "text-anchor": "middle", "font-size": 30, "font-weight": 700, fill: "#263238" }, svg, `${have}/${total}`);
+  el("text", { x: 90, y: 116, "text-anchor": "middle", "font-size": 13, fill: "#718096" }, svg, `${Math.round(p * 100)}%`);
+}
+
+
+/* ===== Recommendations: transparent rules based on the profile ===== */
+function matchesFor(p) {
+  return DATA.map(d => ({ d, match: skillMatch(d.job_title, p.skills), salaryGap: d.salary - p.expectedSalary }))
+    .sort((a, b) => b.match - a.match || (b.salaryGap >= 0) - (a.salaryGap >= 0) || b.d.opportunities - a.d.opportunities);
+}
+function buildPlan(account) {
+  const p = account.profile, spec = p.specialization, d = byName[spec];
+  const missing = REQUIRED[spec].filter(s => !p.skills.includes(s));
+  const related = matchesFor(p).filter(m => m.d.job_title !== spec && m.match > 0).slice(0, 3).map(m => m.d.job_title);
+  const relatedSkills = [...new Set(related.flatMap(s => REQUIRED[s]))].filter(s => !p.skills.includes(s) && !REQUIRED[spec].includes(s));
+  const focus = [...missing.map(id => ({ id, basis: "basedReq" })), ...relatedSkills.map(id => ({ id, basis: "basedMatch" }))].slice(0, 3);
+  const steps = [];
+  if (p.experience === "none") steps.push({ text: G().steps.none, basis: "basedExp" });
+  else if (p.experience === "internship") steps.push({ text: G().steps.internship, basis: "basedExp" });
+  else steps.push({ text: G().steps.worked, basis: "basedExp" });
+  if (p.graduation === "final_year") steps.push({ text: G().steps.final_year, basis: "basedGrad" });
+  else if (p.graduation === "over_year") steps.push({ text: G().steps.over_year, basis: "basedGrad" });
+  else steps.push({ text: G().steps.searching, basis: "basedGrad" });
+  const goalText = {
+    first_job: G().steps.first_job(specName(spec)), internship: G().steps.internshipGoal, switch: G().steps.switch(specName(spec)),
+    grow: G().steps.growGoal, study: G().steps.study, freelance: G().steps.freelanceGoal
+  }[p.goal];
+  steps.push({ text: goalText, basis: "basedGoal" });
+  const reach = DATA.filter(x => x.salary >= p.expectedSalary).map(x => specName(x.job_title));
+  steps.push({ text: d.salary >= p.expectedSalary ? G().salaryMeets(specName(spec), fmt(d.salary), fmt(p.expectedSalary))
+    : G().salaryBelow(specName(spec), fmt(d.salary), fmt(p.expectedSalary), reach.join(ar() ? "، " : ", ")), basis: "basedSalary" });
+  const r = fmt(ratio(d), 2), a = fmt(AVG_RATIO, 2);
+  steps.push({ text: ratio(d) < AVG_RATIO ? G().steps.dataBelow(specName(spec), r, a) : G().steps.dataAbove(specName(spec), r, a), basis: "basedData" });
+
+  const W = G().weekTasks, ideas = PORTFOLIO[spec].map(x => x[ar() ? 1 : 0]);
+  const s1 = focus[0], s2 = focus[1];
+  const week1 = s1 ? [W.learn(skillName(s1.id), skillTopic(s1.id)), W.practise(skillName(s1.id))] : [W.deepen(specName(spec))];
+  const week2 = s2 ? [W.learn(skillName(s2.id), skillTopic(s2.id)), W.practise(skillName(s2.id))] : s1 ? [W.practise(skillName(s1.id))] : [W.deepen(specName(spec))];
+  const week3 = [W.build(ideas[0]), W.publish];
+  const goalTask = { first_job: W.apply, internship: W.apply, switch: W.apply, grow: W.grow, study: W.studyPlan, freelance: W.freelance }[p.goal];
+  const week4 = [W.cv(specName(spec)), W.ask, goalTask];
+  return { spec, missing, focus, related, steps, ideas, weeks: [week1, week2, week3, week4] };
+}
+
+/* Forms are handled through the button and the Enter key, not the "submit" event:
+   sandboxed preview frames without "allow-forms" block form submission entirely. */
+function bindForm(formId, action) {
+  const form = document.getElementById(formId);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  document.getElementById("submitBtn").addEventListener("click", action);
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches('input[type="text"]')) { e.preventDefault(); action(); }
+  });
+}
+
+
+function dataNote() { return `<div class="note">${G().dataNote}</div>`; }
+
+function pageSignup() {
+  app.innerHTML = `
+    <div class="card auth">
+      <h2>${G().signupTitle}</h2>
+      <p class="muted">${G().signupText}</p>
+      <form id="signupForm" novalidate>
+        <label class="field"><span>${G().nameLabel}</span><input type="text" id="name" maxlength="40" autocomplete="off"><div class="help">${G().nameHelp}</div></label>
+        <label class="field"><span>${G().userLabel}</span><input type="text" id="username" maxlength="20" autocomplete="off" dir="ltr"><div class="help">${G().userHelp}</div></label>
+        <p class="error" id="err" role="alert"></p>
+        <button class="btn" type="button" id="submitBtn" style="width:100%">${G().createBtn}</button>
+      </form>
+      <div class="divider">${G().or}</div>
+      <button class="btn ghost" type="button" id="demoBtn" style="width:100%">${G().tryDemo}</button>
+      <p class="muted" style="margin:14px 0 0;text-align:center">${G().haveAccount} <a href="#/login">${G().login}</a></p>
+      ${Store.available ? "" : `<p class="help">${G().errStorage}</p>`}
+    </div>`;
+  document.getElementById("demoBtn").onclick = () => { Auth.loginDemo(); go("matches"); };
+  bindForm("signupForm", () => {
+    const name = document.getElementById("name").value.trim(), user = document.getElementById("username").value.trim().toLowerCase();
+    const err = document.getElementById("err");
+    if (!name) { err.textContent = G().errName; return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(user)) { err.textContent = G().errUser; return; }
+    const res = Auth.register(name, user);
+    if (!res.ok) { err.textContent = G()[res.error]; return; }
+    go("profile");
+  });
+}
+
+function pageLogin() {
+  app.innerHTML = `
+    <div class="card auth">
+      <h2>${G().loginTitle}</h2>
+      <p class="muted">${G().loginText}</p>
+      <form id="loginForm" novalidate>
+        <label class="field"><span>${G().userLabel}</span><input type="text" id="username" maxlength="20" autocomplete="off" dir="ltr"></label>
+        <p class="error" id="err" role="alert"></p>
+        <button class="btn" type="button" id="submitBtn" style="width:100%">${G().loginBtn}</button>
+      </form>
+      <div class="divider">${G().or}</div>
+      <button class="btn ghost" type="button" id="demoBtn" style="width:100%">${G().tryDemo}</button>
+      <p class="muted" style="margin:14px 0 0;text-align:center">${G().noAccount} <a href="#/signup">${G().signup}</a></p>
+    </div>`;
+  document.getElementById("demoBtn").onclick = () => { Auth.loginDemo(); go("matches"); };
+  bindForm("loginForm", () => {
+    const user = document.getElementById("username").value.trim().toLowerCase();
+    const res = Auth.login(user);
+    if (!res.ok) { document.getElementById("err").textContent = G()[res.error]; return; }
+    go(Auth.current().profile ? "matches" : "profile");
+  });
+}
+
+function pageProfile(acc) {
+  const p = acc.profile || { specialization: "", graduation: "recent", experience: "none", skills: [], expectedSalary: 8000, city: "none", goal: "first_job" };
+  const select = (id, group, value) => `<select id="${id}">${Object.keys(OPTIONS[group]).map(k => `<option value="${k}" ${k === value ? "selected" : ""}>${opt(group, k)}</option>`).join("")}</select>`;
+  const skillGroups = Object.keys(CATEGORIES).map(cat => `
+    <div class="skill-group"><h4>${CATEGORIES[cat][ar() ? 1 : 0]}</h4><div class="checks">
+      ${Object.keys(SKILLS).filter(id => SKILLS[id].cat === cat).map(id => `
+        <label class="check ${p.skills.includes(id) ? "on" : ""}"><input type="checkbox" name="skill" value="${id}" ${p.skills.includes(id) ? "checked" : ""}>${skillName(id)}</label>`).join("")}
+    </div></div>`).join("");
+  app.innerHTML = `
+    <div class="page-head"><div><h1>${G().profileTitle}</h1><p class="lead">${G().profileText}</p></div></div>
+    <form class="card" id="profileForm" novalidate>
+      <div class="form-section grid2">
+        <label class="field"><span>${G().spec}</span>
+          <select id="spec"><option value="">${G().specChoose}</option>${SPECS.map(s => `<option value="${esc(s)}" ${s === p.specialization ? "selected" : ""}>${specName(s)}</option>`).join("")}</select>
+        </label>
+        <label class="field"><span>${G().city}</span>${select("city", "city", p.city)}<div class="help">${G().cityHelp}</div></label>
+        <label class="field"><span>${G().expSalary}</span>
+          <div class="range" style="grid-template-columns:1fr 70px"><input type="range" id="expectedSalary" min="5000" max="12000" step="250" value="${p.expectedSalary}"><output id="expectedSalaryOut">${fmt(p.expectedSalary)}</output></div>
+          <div class="help">${G().expSalaryHelp}</div></label>
+        <label class="field"><span>${G().goal}</span>${select("goal", "goal", p.goal)}</label>
+        <label class="field"><span>${G().grad}</span>${select("graduation", "graduation", p.graduation)}</label>
+        <label class="field"><span>${G().exp}</span>${select("experience", "experience", p.experience)}</label>
+      </div>
+      <div class="form-section">
+        <span style="font-weight:600">${G().skills}</span><div class="help" style="margin-bottom:10px">${G().skillsHelp}</div>
+        ${skillGroups}
+      </div>
+      <p class="error" id="err" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn" type="button" id="submitBtn">${G().save}</button>
+        ${acc.profile ? `<a class="btn ghost" href="#/matches">${G().cancel}</a>` : ""}
+      </div>
+    </form>`;
+  app.querySelectorAll(".check input").forEach(i => i.onchange = () => i.parentElement.classList.toggle("on", i.checked));
+  const sal = document.getElementById("expectedSalary");
+  sal.addEventListener("input", () => { document.getElementById("expectedSalaryOut").textContent = fmt(sal.value); });
+  bindForm("profileForm", () => {
+    const spec = document.getElementById("spec").value;
+    if (!spec) { document.getElementById("err").textContent = G().errSpec; document.getElementById("spec").focus(); return; }
+    Auth.saveProfile({
+      specialization: spec,
+      graduation: document.getElementById("graduation").value,
+      experience: document.getElementById("experience").value,
+      skills: [...app.querySelectorAll('input[name="skill"]:checked')].map(i => i.value),
+      expectedSalary: Number(sal.value),
+      city: document.getElementById("city").value,
+      goal: document.getElementById("goal").value
+    });
+    go("matches");
+  });
+}
+
+function pageDashboard(acc) {
+  const spec = acc.profile.specialization, d = byName[spec];
+  const kpi = (k, v, h, accent) => `<div class="kpi ${accent ? "accent" : ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></div>`;
+  app.innerHTML = `
+    <div class="page-head">
+      <div><h1>${G().hello(esc(acc.name))}</h1><p class="lead" style="margin:0">${G().dashText(specName(spec))}</p><p class="muted" style="margin:4px 0 0">${G().dashCity(opt("city", acc.profile.city))}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn secondary small" href="#/gap">${G().nextGap}</a><a class="btn small" href="#/plan">${G().nextPlan}</a></div>
+    </div>
+    <div class="stack">
+      ${dataNote()}
+      <div class="kpis five">
+        ${kpi(G().kOpp, fmt(d.opportunities), `${G().rank(rankOf(spec, "opportunities"))} · ${G().avgCmp(fmt(AVG.opportunities, 1))}`)}
+        ${kpi(G().kGrad, fmt(d.graduates), G().avgCmp(fmt(AVG.graduates, 1)))}
+        ${kpi(G().kRatio, fmt(ratio(d), 2), G().avgCmp(fmt(AVG_RATIO, 2)), true)}
+        ${kpi(G().kSal, fmt(d.salary), `${G().rank(rankOf(spec, "salary"))} · ${G().kSalExp(fmt(acc.profile.expectedSalary), d.salary - acc.profile.expectedSalary)}`)}
+        ${kpi(G().kSkills, fmt(d.skills), G().avgCmp(fmt(AVG.skills, 1)))}
+      </div>
+      <div class="card">
+        <h3>${G().chartOppGrad}</h3><p class="muted" style="margin:0">${G().chartOppGradSub}</p>
+        <div class="legend"><span><i style="background:#3D7C78"></i>${G().kOpp}</span><span><i style="background:#52658F"></i>${G().kGrad}</span><span><i class="band"></i>${G().yours}</span></div>
+        <div class="chart" id="c1"></div><p class="src">${G().src}</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>${G().chartSal}</h3><p class="muted" style="margin:0">${G().chartSalSub}</p>
+          <div class="legend"><span><i class="band"></i>${G().yours}</span><span><i class="line"></i>${G().average}: ${fmt(AVG.salary)}</span><span><i class="line mustard"></i>${G().expLine}: ${fmt(acc.profile.expectedSalary)}</span></div>
+          <div class="chart" id="c2"></div><p class="src">${G().src}</p>
+        </div>
+        <div class="card">
+          <h3>${G().chartSkills}</h3><p class="muted" style="margin:0">${G().chartSkillsSub}</p>
+          <div class="legend"><span><i class="band"></i>${G().yours}</span><span><i class="line"></i>${G().average}: ${fmt(AVG.skills, 2)}</span></div>
+          <div class="chart" id="c3"></div><p class="src">${G().src}</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>${G().chartRel}</h3><p class="muted" style="margin:0">${G().chartRelSub}</p>
+        <div class="legend"><span><i style="background:#3D7C78;border-radius:50%;width:10px"></i>${G().kOpp} / ${G().kGrad}</span><span><i style="background:#D98CB3;border-radius:50%;width:10px"></i>${G().yours}</span></div>
+        <div class="chart" id="c4"></div>
+        <p class="muted" style="margin:6px 0 0">${G().corr(fmt(corr(DATA.map(x => x.opportunities), DATA.map(x => x.graduates)), 2))}</p>
+        <p class="src">${G().src}</p>
+      </div>
+    </div>`;
+  const sorted = (key) => [...DATA].sort((a, b) => b[key] - a[key]);
+  const draw = () => {
+    hbarG(document.getElementById("c1"), { rows: sorted("opportunities"), label: r => specName(r.job_title), highlight: spec, axisTitle: G().kOpp + " / " + G().kGrad, aria: G().chartOppGrad,
+      series: [{ name: G().kOpp, color: "#3D7C78", value: r => r.opportunities }, { name: G().kGrad, color: "#52658F", value: r => r.graduates }] });
+    hbarG(document.getElementById("c2"), { rows: sorted("salary"), label: r => specName(r.job_title), highlight: spec, axisTitle: G().kSal, aria: G().chartSal,
+      series: [{ name: G().kSal, color: r => r.job_title === spec ? "#3D7C78" : "#718096", value: r => r.salary }], refLines: [{ value: AVG.salary, color: "#D96C5F" }, { value: acc.profile.expectedSalary, color: "#E3B65B" }] });
+    hbarG(document.getElementById("c3"), { rows: sorted("skills"), label: r => specName(r.job_title), highlight: spec, axisTitle: G().kSkills, aria: G().chartSkills,
+      series: [{ name: G().kSkills, color: r => r.job_title === spec ? "#3D7C78" : "#718096", value: r => r.skills }], refLines: [{ value: AVG.skills, color: "#D96C5F" }] });
+    scatterG(document.getElementById("c4"), { x: r => r.opportunities, y: r => r.graduates, xTitle: G().kOpp, yTitle: G().kGrad, xName: G().kOpp, yName: G().kGrad, highlight: spec, aria: G().chartRel });
+  };
+  draw();
+  return draw;
+}
+
+function pageGap(acc) {
+  const p = acc.profile, spec = p.specialization, req = REQUIRED[spec];
+  const have = req.filter(s => p.skills.includes(s)), extra = p.skills.filter(s => !req.includes(s));
+  app.innerHTML = `
+    <div class="page-head"><div><h1>${G().gapTitle}</h1><p class="lead" style="margin:0">${G().gapText(specName(spec))}</p></div>
+      <a class="btn small" href="#/plan">${G().nextPlan}</a></div>
+    <div class="stack">
+      <div class="note neutral">${G().refNote(byName[spec].skills)}</div>
+      <div class="card gap-top">
+        <div><div id="donut" class="chart" style="max-width:200px;margin:0 auto"></div><div class="donut-label">${G().haveOf(have.length, req.length)}</div></div>
+        <div>
+          ${req.map(id => {
+            const ok = p.skills.includes(id);
+            return `<div class="skill-row"><div><b>${skillName(id)}</b>${ok ? "" : `<div class="muted">${G().learn}: ${skillTopic(id)}</div>`}</div>
+              <span class="pill-status ${ok ? "have" : "need"}">${ok ? "✓ " + G().have : G().need}</span></div>`;
+          }).join("")}
+          ${have.length === req.length ? `<p class="muted" style="margin:10px 0 0">${G().gapEmpty}</p>` : ""}
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>${G().extraTitle}</h3>
+          <div class="chips" style="margin-top:10px">${extra.length ? extra.map(id => `<span class="chip">${skillName(id)}</span>`).join("") : `<span class="muted">${G().extraNone}</span>`}</div>
+        </div>
+        <div class="card"><h3>${G().matchTitle}</h3><p class="muted" style="margin:0">${G().matchSub}</p>
+          <div class="legend"><span><i class="band"></i>${G().yours}</span></div>
+          <div class="chart" id="match"></div>
+        </div>
+      </div>
+    </div>`;
+  const draw = () => {
+    donut(document.getElementById("donut"), have.length, req.length);
+    const rows = DATA.map(d => ({ job_title: d.job_title, match: Math.round(skillMatch(d.job_title, p.skills) * 100) })).sort((a, b) => b.match - a.match);
+    hbarG(document.getElementById("match"), { rows, label: r => specName(r.job_title), highlight: spec, max: 100, axisTitle: "%", aria: G().matchTitle,
+      series: [{ name: G().matchTitle, color: r => r.job_title === spec ? "#D98CB3" : "#3D7C78", value: r => r.match, suffix: "%" }] });
+  };
+  draw();
+  return draw;
+}
+
+function pagePlan(acc) {
+  const plan = buildPlan(acc), p = acc.profile;
+  const tag = (k) => `<span class="tag">${G()[k]}</span>`;
+  app.innerHTML = `
+    <div class="page-head"><div><h1>${G().planTitle}</h1><p class="lead" style="margin:0">${G().planText}</p></div></div>
+    <div class="stack">
+      <div class="note">${G().planNote}</div>
+      <div class="grid2">
+        <div class="card"><h3>${G().prioTitle}</h3>
+          ${plan.missing.length ? `<ul class="rec-list">${plan.missing.map(id => `<li><b>${skillName(id)}</b><br>${tag("basedReq")}</li>`).join("")}</ul>` : `<p class="muted">${G().prioNone}</p>`}
+        </div>
+        <div class="card"><h3>${G().topicsTitle}</h3>
+          ${plan.focus.length ? `<ul class="rec-list">${plan.focus.map(f => `<li><b>${skillName(f.id)}</b>: ${skillTopic(f.id)}<br>${tag(f.basis)}</li>`).join("")}</ul>` : `<p class="muted">${G().prioNone}</p>`}
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>${G().portfolioTitle}</h3>
+          <ul class="rec-list">${plan.ideas.map(i => `<li>${i}<br>${tag("basedSpec")}</li>`).join("")}</ul>
+        </div>
+        <div class="card"><h3>${G().stepsTitle}</h3>
+          <ul class="rec-list">${plan.steps.map(s => `<li>${s.text}<br>${tag(s.basis)}</li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="card"><h3>${G().planWeeks}</h3>
+        <div class="plan" style="margin-top:12px">${plan.weeks.map((w, i) => `<div class="week"><div class="wk">${G().week(i + 1)}</div><ul>${w.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
+      </div>
+      <div class="card"><h3>${G().relatedTitle}</h3>
+        ${plan.related.length ? `<div class="tablewrap"><table style="margin-top:10px">
+          <thead><tr>${G().relCols.map((c, i) => `<th class="${i ? "num" : ""}">${c}</th>`).join("")}</tr></thead>
+          <tbody>${plan.related.map(s => `<tr><td>${specName(s)}</td><td class="num">${fmt(byName[s].opportunities)}</td><td class="num">${fmt(byName[s].salary)}</td><td class="num">${Math.round(skillMatch(s, p.skills) * 100)}%</td></tr>`).join("")}</tbody>
+        </table></div><p class="src">${G().src}</p>` : `<p class="muted">${G().relatedNone}</p>`}
+      </div>
+    </div>`;
+}
+
+
+/* ===== Charts ===== */
+function hbar(host, cfg) {
+  host.innerHTML = "";
+  if (!cfg.rows.length) { host.innerHTML = `<p class="empty">${L().empty}</p>`; return; }
+  const W = Math.max(host.clientWidth, 280), narrow = W < 520;
+  const labelW = Math.min(narrow ? 124 : 190, W * 0.38), valPad = 52;
+  const nS = cfg.series.length, barH = nS === 1 ? 18 : 12, gap = 3;
+  const rowH = nS * barH + (nS - 1) * gap + 12, top = 4, axisH = 40;
+  const H = top + cfg.rows.length * rowH + axisH;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria || "" }, host);
+  const plotL = isAr() ? valPad : labelW + 10, plotR = isAr() ? W - labelW - 10 : W - valPad, plotW = plotR - plotL;
+  const maxV = Math.max(...cfg.series.flatMap(s => cfg.rows.map(r => r[s.key])), ...(cfg.refLines || []).map(l => l.value)) * 1.05;
+  const { lo, hi, ticks } = niceTicks(0, maxV, Math.max(2, Math.min(5, Math.floor(plotW / 70))));
+  const X = v => { const p = (v - lo) / (hi - lo) * plotW; return isAr() ? plotR - p : plotL + p; };
+  const base = X(0), plotBottom = top + cfg.rows.length * rowH;
+  ticks.forEach(v => {
+    const x = X(v);
+    el("line", { x1: x, x2: x, y1: top, y2: plotBottom, stroke: C.line }, svg);
+    el("text", { x, y: plotBottom + 16, "text-anchor": "middle", "font-size": 11.5, fill: C.slate }, svg, fmt(v));
+  });
+  el("line", { x1: base, x2: base, y1: top, y2: plotBottom, stroke: C.slate }, svg);
+  el("text", { x: (plotL + plotR) / 2, y: plotBottom + 34, "text-anchor": "middle", "font-size": 12.5, fill: C.text }, svg, cfg.axisTitle);
+  cfg.rows.forEach((r, i) => {
+    const y0 = top + i * rowH + 6;
+    el("text", { x: isAr() ? W - 4 : labelW, y: y0 + (rowH - 12) / 2 + 4.5, "text-anchor": "end", "font-size": narrow ? 11.5 : 13, fill: C.text }, svg, name(r));
+    cfg.series.forEach((s, j) => {
+      const v = r[s.key], y = y0 + j * (barH + gap), x = X(v);
+      const rect = el("rect", { x: Math.min(base, x), y, width: Math.max(Math.abs(x - base), 1), height: barH, rx: 3, fill: s.color }, svg);
+      rect.addEventListener("mouseenter", () => rect.setAttribute("fill", C.pink));
+      rect.addEventListener("mouseleave", () => rect.setAttribute("fill", s.color));
+      bindTip(rect, `<b>${name(r)}</b><br>${s.label}: ${fmt(v)}`);
+      el("text", { x: isAr() ? x - 5 : x + 5, y: y + barH / 2 + 4, "text-anchor": isAr() ? "end" : "start", "font-size": 11.5, fill: C.text }, svg, fmt(v));
+    });
+  });
+  (cfg.refLines || []).forEach(l => {
+    const x = X(l.value);
+    el("line", { x1: x, x2: x, y1: top, y2: plotBottom, stroke: l.color, "stroke-width": 2, "stroke-dasharray": l.dash || "6 4" }, svg);
+  });
+}
+
+function scatter(host, cfg) {
+  host.innerHTML = "";
+  const W = Math.max(host.clientWidth, 280), H = Math.round(Math.min(380, W * 0.72)), m = { l: 60, r: 16, t: 14, b: 46 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria }, host);
+  const xs = DATA.map(d => d.opportunities), ys = DATA.map(d => d.salary);
+  const xt = niceTicks(Math.min(...xs) - 10, Math.max(...xs) + 10), yt = niceTicks(Math.min(...ys) - 400, Math.max(...ys) + 400);
+  const X = v => m.l + (v - xt.lo) / (xt.hi - xt.lo) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - yt.lo) / (yt.hi - yt.lo) * (H - m.t - m.b);
+  xt.ticks.forEach(v => { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: C.line }, svg); el("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11.5, fill: C.slate }, svg, fmt(v)); });
+  yt.ticks.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.line }, svg); el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11.5, fill: C.slate }, svg, fmt(v)); });
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", "font-size": 12.5, fill: C.text }, svg, L().metric.opportunities);
+  el("text", { x: 13, y: (m.t + H - m.b) / 2, "text-anchor": "middle", "font-size": 12.5, fill: C.text, transform: `rotate(-90 13 ${(m.t + H - m.b) / 2})` }, svg, L().metric.salary);
+  const pts = cfg.trendOn;
+  if (pts.length >= 3) {
+    const px = pts.map(d => d.opportunities), py = pts.map(d => d.salary), mx = mean(px), my = mean(py);
+    const den = sum(px.map(x => (x - mx) ** 2));
+    if (den > 0) {
+      const slope = sum(px.map((x, i) => (x - mx) * (py[i] - my))) / den;
+      const x1 = Math.min(...px), x2 = Math.max(...px);
+      el("line", { x1: X(x1), y1: Y(my + slope * (x1 - mx)), x2: X(x2), y2: Y(my + slope * (x2 - mx)), stroke: C.coral, "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+    }
+  }
+  const placed = [];
+  const free = b => b.x1 >= m.l && b.x2 <= W - m.r && b.y1 >= m.t - 4 && b.y2 <= H - m.b && placed.every(p => b.x2 < p.x1 || b.x1 > p.x2 || b.y2 < p.y1 || b.y1 > p.y2);
+  const dots = [...DATA].sort((a, b) => cfg.isOn(a) - cfg.isOn(b)).map(d => {
+    const on = cfg.isOn(d), cx = X(d.opportunities), cy = Y(d.salary);
+    const c = el("circle", { cx, cy, r: on ? 7.5 : 6, fill: on ? C.teal : C.faded, stroke: "#fff", "stroke-width": 1.2 }, svg);
+    bindTip(c, `<b>${name(d)}</b><br>${L().metric.opportunities}: ${fmt(d.opportunities)}<br>${L().metric.salary}: ${fmt(d.salary)}`);
+    placed.push({ x1: cx - 7, x2: cx + 7, y1: cy - 7, y2: cy + 7 });
+    return { d, cx, cy, on };
+  });
+  if (W >= 400) {
+    dots.filter(p => p.on).sort((a, b) => a.cy - b.cy).forEach(({ d, cx, cy }) => {
+      const label = name(d), w = label.length * 5.8 + 4, h = 12;
+      const opts = [[9, -6], [-9, -6], [9, 14], [-9, 14], [9, -18], [-9, -18], [9, 26], [-9, 26], [-9, 4], [9, 4]];
+      let done = false;
+      for (const [dx, dy] of opts) {
+        const x1 = dx > 0 ? cx + dx : cx + dx - w, box = { x1, x2: x1 + w, y1: cy + dy - h + 2, y2: cy + dy + 2 };
+        if (free(box)) { placed.push(box); el("text", { x: cx + dx, y: cy + dy, "text-anchor": dx > 0 ? "start" : "end", "font-size": 10.5, fill: C.text }, svg, label); done = true; break; }
+      }
+      if (!done) el("text", { x: cx + 9, y: cy + 4, "font-size": 10.5, fill: C.text }, svg, label);
+    });
+  }
+}
+
+/* ===== Shared fragments ===== */
+const kpi = (k, v, h, alt) => `<div class="kpi ${alt ? "alt" : ""}"><div class="k">${k}</div><div class="v">${v}</div>${h ? `<div class="h">${h}</div>` : ""}</div>`;
+function best(rows, m, dir = 1) {
+  const target = dir > 0 ? Math.max(...rows.map(d => d[m])) : Math.min(...rows.map(d => d[m]));
+  return { value: target, names: rows.filter(d => d[m] === target).map(name) };
+}
+const legendHTML = (items) => `<div class="legend">${items.map(i => `<span><i class="${i.cls || ""}" style="${i.color ? `background:${i.color}` : ""}"></i>${i.label}</span>`).join("")}</div>`;
+
+/* ===== General Dashboard ===== */
+function renderGeneral() {
+  const hi = (m) => { const b = best(DATA, m); return `${L().highest}: <b>${L().join(b.names)}</b> (${fmt(b.value)})`; };
+  app.innerHTML = `
+    <h1>${L().genTitle}</h1><p class="lead">${L().genLead}</p>
+    <div class="stack">
+      <div class="kpis">
+        ${kpi(L().kOpp, fmt(TOTAL.opportunities), hi("opportunities"))}
+        ${kpi(L().kGrad, fmt(TOTAL.graduates), hi("graduates"))}
+        ${kpi(L().kSal, fmt(AVG.salary), hi("salary"))}
+        ${kpi(L().kSkill, fmt(AVG.skills, 2), hi("skills"))}
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>${L().c1}</h3><p class="sub">${L().c1s}</p><div class="chart" id="g1"></div></div>
+        <div class="card"><h3>${L().c2}</h3><p class="sub">${L().c2s}</p>
+          ${legendHTML([{ color: C.teal, label: L().metric.opportunities }, { color: C.blue, label: L().metric.graduates }])}<div class="chart" id="g2"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>${L().c3}</h3><p class="sub">${L().c3s(fmt(AVG.salary))}</p><div class="chart" id="g3"></div></div>
+        <div class="card"><h3>${L().c4}</h3><p class="sub">${L().c4s(fmt(AVG.skills, 2))}</p><div class="chart" id="g4"></div></div>
+      </div>
+      <div class="card"><h3>${L().c5}</h3><p class="sub">${L().c5s}</p><div class="chart" id="g5"></div>
+        <p class="stat">${L().corr(fmt(corr(DATA.map(d => d.opportunities), DATA.map(d => d.salary)), 2), 12)}</p></div>
+      <div class="card"><h3>${L().tableTitle}</h3><p class="sub">${L().tableSub}</p><div class="tablewrap" id="gTable"></div></div>
+      <p class="src">${L().footer}</p>
+    </div>`;
+  drawGeneral();
+  renderGeneralTable();
+}
+function drawGeneral() {
+  const by = (m) => [...DATA].sort((a, b) => b[m] - a[m]);
+  hbar(document.getElementById("g1"), { rows: by("opportunities"), axisTitle: L().metric.opportunities, aria: L().c1, series: [{ key: "opportunities", label: L().metric.opportunities, color: C.teal }] });
+  hbar(document.getElementById("g2"), { rows: by("opportunities"), axisTitle: `${L().metric.opportunities} / ${L().metric.graduates}`, aria: L().c2,
+    series: [{ key: "opportunities", label: L().metric.opportunities, color: C.teal }, { key: "graduates", label: L().metric.graduates, color: C.blue }] });
+  hbar(document.getElementById("g3"), { rows: by("salary"), axisTitle: L().metric.salary, aria: L().c3, series: [{ key: "salary", label: L().metric.salary, color: C.teal }], refLines: [{ value: AVG.salary, color: C.coral }] });
+  hbar(document.getElementById("g4"), { rows: by("skills"), axisTitle: L().metric.skills, aria: L().c4, series: [{ key: "skills", label: L().metric.skills, color: C.blue }], refLines: [{ value: AVG.skills, color: C.coral }] });
+  scatter(document.getElementById("g5"), { aria: L().c5, isOn: () => true, trendOn: DATA });
+}
+function renderGeneralTable() {
+  const { key, dir } = state.genSort;
+  const rows = [...DATA].sort((a, b) => key === "name" ? dir * name(a).localeCompare(name(b), state.lang) : dir * (a[key] - b[key]));
+  const arrow = (k) => k === key ? (dir > 0 ? " ▲" : " ▼") : "";
+  const cols = [["name", L().spec, false], ...METRICS.map(m => [m, L().metric[m], true])];
+  document.getElementById("gTable").innerHTML = `<table>
+    <thead><tr>${cols.map(([k, l, num]) => `<th class="${num ? "num" : ""}" aria-sort="${k === key ? (dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-k="${k}">${l}${arrow(k)}</button></th>`).join("")}</tr></thead>
+    <tbody>${rows.map(d => `<tr><td>${name(d)}</td>${METRICS.map(m => `<td class="num">${fmt(d[m])}</td>`).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><td>${L().totalRow}</td><td class="num">${fmt(TOTAL.opportunities)}</td><td class="num">${fmt(TOTAL.graduates)}</td><td class="num">${fmt(AVG.salary)}</td><td class="num">${fmt(AVG.skills, 2)}</td></tr></tfoot>
+  </table>`;
+  document.querySelectorAll("#gTable th button").forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    state.genSort = { key: k, dir: state.genSort.key === k ? -state.genSort.dir : (k === "name" ? 1 : -1) };
+    renderGeneralTable();
+  });
+}
+
+/* ===== Interactive Dashboard ===== */
+function filtered() {
+  const f = state.f;
+  return DATA.filter(d => f.selected.has(d.job_title)
+    && d.salary >= f.salary[0] && d.salary <= f.salary[1]
+    && d.opportunities >= f.opportunities[0] && d.opportunities <= f.opportunities[1]
+    && d.graduates >= f.graduates[0] && d.graduates <= f.graduates[1]
+    && f.skills.has(d.skills));
+}
+function ranked(rows) {
+  const { metric, order } = state.f, dir = order === "desc" ? -1 : 1;
+  const sorted = [...rows].sort((a, b) => dir * (a[metric] - b[metric]) || name(a).localeCompare(name(b), state.lang));
+  return sorted.map((d, i) => ({ ...d, rank: sorted.findIndex(x => x[metric] === d[metric]) + 1 }));
+}
+const rangeHTML = (key) => {
+  const b = BOUNDS[key], v = state.f[key];
+  return `<div class="fgroup"><div class="lbl">${L()[key]}<small>${fmt(v[0])} – ${fmt(v[1])}</small></div>
+    <div class="range"><span>${L().min}</span><input type="range" id="${key}-min" min="${b.min}" max="${b.max}" step="${b.step}" value="${v[0]}" aria-label="${L()[key]} ${L().min}"><output id="${key}-min-out">${fmt(v[0])}</output></div>
+    <div class="range"><span>${L().max}</span><input type="range" id="${key}-max" min="${b.min}" max="${b.max}" step="${b.step}" value="${v[1]}" aria-label="${L()[key]} ${L().max}"><output id="${key}-max-out">${fmt(v[1])}</output></div></div>`;
+};
+function renderInteractive() {
+  const f = state.f;
+  app.innerHTML = `
+    <h1>${L().intTitle}</h1><p class="lead">${L().intLead}</p>
+    <div class="layout">
+      <aside class="card filters" aria-label="${L().filters}">
+        <h3>${L().filters}</h3>
+        <div class="fgroup"><div class="lbl">${L().specs}<span><button type="button" class="linkbtn" id="selAll">${L().selectAll}</button><button type="button" class="linkbtn" id="selNone">${L().clear}</button></span></div>
+          <div class="chips">${DATA.map(d => `<button type="button" class="chip" data-spec="${d.job_title}" aria-pressed="${f.selected.has(d.job_title)}">${name(d)}</button>`).join("")}</div></div>
+        ${rangeHTML("salary")}${rangeHTML("opportunities")}${rangeHTML("graduates")}
+        <div class="fgroup"><div class="lbl">${L().skillsCount}</div>
+          <div class="chips">${SKILL_COUNTS.map(s => `<button type="button" class="chip" data-skill="${s}" aria-pressed="${f.skills.has(s)}">${s}</button>`).join("")}</div></div>
+        <div class="fgroup"><div class="lbl">${L().rankBy}</div>
+          <div class="seg" id="metricSeg">${METRICS.map(m => `<button type="button" data-m="${m}" aria-pressed="${f.metric === m}">${L().metric[m]}</button>`).join("")}</div>
+          <div class="lbl" style="margin-top:12px">${L().order}</div>
+          <div class="seg" id="orderSeg">${["desc", "asc"].map(o => `<button type="button" data-o="${o}" aria-pressed="${f.order === o}">${L()[o]}</button>`).join("")}</div></div>
+        <div class="fgroup"><div class="lbl">${L().scenarios}</div><p class="sub" style="margin-top:-4px">${L().scenariosHelp}</p>
+          <div class="scen">${Object.keys(L().scen).map(k => `<button type="button" data-scen="${k}" aria-pressed="${f.scenario === k}">${L().scen[k]}</button>`).join("")}</div></div>
+        <button type="button" class="reset" id="resetBtn">${L().reset}</button>
+      </aside>
+      <section class="stack" id="results" aria-live="polite"></section>
+    </div>`;
+  bindFilters();
+  renderResults();
+}
+function bindFilters() {
+  const f = state.f, touch = () => { f.scenario = null; document.querySelectorAll(".scen button").forEach(b => b.setAttribute("aria-pressed", "false")); };
+  document.querySelectorAll("[data-spec]").forEach(b => b.onclick = () => {
+    const s = b.dataset.spec; f.selected.has(s) ? f.selected.delete(s) : f.selected.add(s);
+    b.setAttribute("aria-pressed", f.selected.has(s)); touch(); renderResults();
+  });
+  document.getElementById("selAll").onclick = () => { f.selected = new Set(DATA.map(d => d.job_title)); touch(); renderInteractive(); };
+  document.getElementById("selNone").onclick = () => { f.selected = new Set(); touch(); renderInteractive(); };
+  Object.keys(BOUNDS).forEach(key => {
+    const lo = document.getElementById(`${key}-min`), hi = document.getElementById(`${key}-max`);
+    const update = (which) => {
+      let a = Number(lo.value), b = Number(hi.value);
+      if (a > b) { if (which === "min") { b = a; hi.value = b; } else { a = b; lo.value = a; } }
+      f[key] = [a, b];
+      document.getElementById(`${key}-min-out`).textContent = fmt(a);
+      document.getElementById(`${key}-max-out`).textContent = fmt(b);
+      lo.closest(".fgroup").querySelector(".lbl small").textContent = `${fmt(a)} – ${fmt(b)}`;
+      touch(); renderResults();
+    };
+    lo.addEventListener("input", () => update("min"));
+    hi.addEventListener("input", () => update("max"));
+  });
+  document.querySelectorAll("[data-skill]").forEach(b => b.onclick = () => {
+    const s = Number(b.dataset.skill); f.skills.has(s) ? f.skills.delete(s) : f.skills.add(s);
+    b.setAttribute("aria-pressed", f.skills.has(s)); touch(); renderResults();
+  });
+  document.querySelectorAll("#metricSeg button").forEach(b => b.onclick = () => { f.metric = b.dataset.m; renderInteractive(); });
+  document.querySelectorAll("#orderSeg button").forEach(b => b.onclick = () => { f.order = b.dataset.o; renderInteractive(); });
+  document.querySelectorAll("[data-scen]").forEach(b => b.onclick = () => applyScenario(b.dataset.scen));
+  document.getElementById("resetBtn").onclick = () => { state.f = defaultFilters(); renderInteractive(); };
+}
+function applyScenario(k) {
+  const keep = { metric: state.f.metric, order: state.f.order };
+  state.f = Object.assign(defaultFilters(), keep, { scenario: k });
+  if (k === "highSalary") state.f.salary = [8500, BOUNDS.salary.max];
+  if (k === "manyOpp") state.f.opportunities = [105, BOUNDS.opportunities.max];
+  if (k === "fewSkills") state.f.skills = new Set(SKILL_COUNTS.filter(s => s <= 4));
+  if (k === "fewGrad") state.f.graduates = [BOUNDS.graduates.min, 50];
+  renderInteractive();
+}
+function activeFilterChips() {
+  const f = state.f, chips = [];
+  if (f.selected.size !== DATA.length) chips.push(L().fSpecs(f.selected.size));
+  Object.keys(BOUNDS).forEach(k => { if (f[k][0] !== BOUNDS[k].min || f[k][1] !== BOUNDS[k].max) chips.push(L().fRange(L()[k], fmt(f[k][0]), fmt(f[k][1]))); });
+  if (f.skills.size !== SKILL_COUNTS.length) chips.push(L().fSkills([...f.skills].sort().join(", ") || "–"));
+  return chips.length ? chips.map(c => `<span class="af">${c}</span>`).join("") : `<span class="af">${L().noFilters}</span>`;
+}
+function insights(rows) {
+  const I = L().ins, m = state.f.metric, n = rows.length, out = [I.count(n)];
+  const top = best(rows, m, 1), low = best(rows, m, -1);
+  out.push(I.top(L().join(top.names), top.names.length > 1, L().metricIn[m], fmt(top.value)));
+  if (n > 1 && low.value !== top.value) out.push(I.bottom(L().join(low.names), low.names.length > 1, L().metricIn[m], fmt(low.value)));
+  const po = sum(rows.map(d => d.opportunities)) / TOTAL.opportunities * 100, pg = sum(rows.map(d => d.graduates)) / TOTAL.graduates * 100;
+  out.push(I.share(fmt(po, 1), fmt(pg, 1)));
+  const a = mean(rows.map(d => d.salary)), diff = Math.round(a) - Math.round(AVG.salary);
+  out.push(I.salary(fmt(a), fmt(Math.abs(diff)), Math.sign(diff)));
+  out.push(I.gap(rows.filter(d => d.opportunities > d.graduates).length, n));
+  if (n >= 3) {
+    const r = corr(rows.map(d => d.opportunities), rows.map(d => d.salary));
+    if (!isNaN(r)) out.push(I.corr(fmt(r, 2), I.strength(Math.sign(r), Math.abs(r) >= 0.7 ? 2 : Math.abs(r) >= 0.3 ? 1 : 0), n));
+  } else out.push(I.corrFew);
+  return out;
+}
+function renderResults() {
+  hideTip();
+  const rows = filtered(), host = document.getElementById("results"), f = state.f, m = f.metric;
+  const status = `<div class="status"><span>${L().matching(rows.length)}</span><div class="active-filters">${activeFilterChips()}</div></div>`;
+  if (!rows.length) {
+    host.innerHTML = status + `<div class="card"><p class="empty">${L().empty}</p></div>`;
+    return;
+  }
+  const opp = sum(rows.map(d => d.opportunities)), grad = sum(rows.map(d => d.graduates));
+  const r = ranked(rows);
+  host.innerHTML = `${status}
+    <div class="kpis five">
+      ${kpi(L().kCount, `${rows.length}`, L().vsAll("12"), true)}
+      ${kpi(L().kOpp, fmt(opp), L().vsAll(fmt(TOTAL.opportunities)))}
+      ${kpi(L().kGrad, fmt(grad), L().vsAll(fmt(TOTAL.graduates)))}
+      ${kpi(L().kSal, fmt(mean(rows.map(d => d.salary))), L().vsAll(fmt(AVG.salary)))}
+      ${kpi(L().kSkill, fmt(mean(rows.map(d => d.skills)), 2), L().vsAll(fmt(AVG.skills, 2)))}
+    </div>
+    <div class="card"><h3>${L().insTitle}</h3><p class="sub">${L().insNote}</p>
+      <ul class="insights">${insights(rows).map(t => `<li><span>${t}</span></li>`).join("")}</ul></div>
+    <div class="grid2">
+      <div class="card"><h3>${L().i1(L().metric[m])}</h3><p class="sub">${L().i1s(L()[f.order].toLowerCase())}</p>
+        ${legendHTML([{ color: C.teal, label: L().metric[m] }, { cls: "dash", label: `${L().filteredAvg}: ${fmt(mean(rows.map(d => d[m])), m === "skills" ? 2 : 0)}` }, { cls: "dot", label: `${L().allAvg}: ${fmt(AVG[m], m === "skills" ? 2 : 0)}` }])}
+        <div class="chart" id="r1"></div></div>
+      <div class="card"><h3>${L().i2}</h3><p class="sub">${L().i2s}</p>
+        ${legendHTML([{ color: C.teal, label: L().metric.opportunities }, { color: C.blue, label: L().metric.graduates }])}
+        <div class="chart" id="r2"></div></div>
+    </div>
+    <div class="card"><h3>${L().i3}</h3><p class="sub">${L().i3s}</p>
+      ${legendHTML([{ color: C.teal, cls: "circle", label: L().matchLbl }, { color: C.faded, cls: "circle", label: L().otherLbl }])}
+      <div class="chart" id="r3"></div></div>
+    <div class="card"><h3>${L().i4(L().metric[m])}</h3><p class="sub">${L().i4s}</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>${L().rank}</th><th>${L().spec}</th>${METRICS.map(k => `<th class="num"><button type="button" data-rank="${k}">${L().metric[k]}${k === m ? (f.order === "desc" ? " ▼" : " ▲") : ""}</button></th>`).join("")}</tr></thead>
+        <tbody>${r.map(d => `<tr><td><span class="rank ${d.rank === 1 ? "top" : ""}">${d.rank}</span></td><td>${name(d)}</td>${METRICS.map(k => `<td class="num ${k === m ? "hl" : ""}">${fmt(d[k])}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div></div>
+    <p class="src">${L().footer}</p>`;
+  host.querySelectorAll("[data-rank]").forEach(b => b.onclick = () => {
+    const k = b.dataset.rank;
+    if (f.metric === k) f.order = f.order === "desc" ? "asc" : "desc"; else { f.metric = k; f.order = "desc"; }
+    renderInteractive();
+  });
+  drawResults(rows, r);
+}
+function drawResults(rows, r) {
+  const m = state.f.metric;
+  hbar(document.getElementById("r1"), { rows: r, axisTitle: L().metric[m], aria: L().i1(L().metric[m]),
+    series: [{ key: m, label: L().metric[m], color: C.teal }],
+    refLines: [{ value: mean(rows.map(d => d[m])), color: C.coral }, { value: AVG[m], color: C.slate, dash: "2 3" }] });
+  hbar(document.getElementById("r2"), { rows: [...rows].sort((a, b) => b.opportunities - a.opportunities), axisTitle: `${L().metric.opportunities} / ${L().metric.graduates}`, aria: L().i2,
+    series: [{ key: "opportunities", label: L().metric.opportunities, color: C.teal }, { key: "graduates", label: L().metric.graduates, color: C.blue }] });
+  const on = new Set(rows.map(d => d.job_title));
+  scatter(document.getElementById("r3"), { aria: L().i3, isOn: d => on.has(d.job_title), trendOn: [] });
+}
+
+/* ===== Page shell ===== */
+function render() {
+  hideTip();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isAr() ? "rtl" : "ltr";
+  document.title = L().brand;
+  document.getElementById("notice").textContent = L().notice;
+  document.getElementById("brandName").textContent = L().brand;
+  document.getElementById("brandSub").textContent = L().brandSub;
+  const foot = document.getElementById("footer");
+  foot.textContent = L().footer + " · ";
+  const nb = document.createElement("a");
+  nb.href = "notebook.ipynb"; nb.setAttribute("download", "notebook.ipynb"); nb.id = "nbLink"; nb.textContent = L().nbLink;
+  foot.appendChild(nb);
+  document.getElementById("langBtn").textContent = L().lang;
+  const labels = { general: L().tabGeneral, graduate: L().tabInteractive, explorer: L().tabExplorer };
+  Object.keys(labels).forEach(v => {
+    const b = document.getElementById(`tab-${v}`);
+    b.textContent = labels[v];
+    b.setAttribute("aria-selected", state.view === v);
+  });
+  if (state.view === "general") renderGeneral();
+  else if (state.view === "graduate") renderGraduate();
+  else renderInteractive();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { state.view = b.dataset.view; render(); window.scrollTo(0, 0); });
+document.getElementById("langBtn").onclick = () => { state.lang = isAr() ? "en" : "ar"; render(); };
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (state.view === "general") drawGeneral();
+    else if (state.view === "graduate") { if (gradRedraw) gradRedraw(); }
+    else { const rows = filtered(); if (rows.length) drawResults(rows, ranked(rows)); }
+  }, 150);
+});
+document.addEventListener("scroll", hideTip, { passive: true });
+render();
+</script>
+</body>
+</html>
