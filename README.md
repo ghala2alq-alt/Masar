@@ -1,10 +1,11 @@
-# Masar · مسار — Job Opportunities for Fresh Graduates
+# Masar | مسار
 
-## ▶ [Live Demo: Open the Masar Dashboard](https://YOUR-USERNAME.github.io/masar-job-opportunities/)
-### ▶ [العرض المباشر: افتح لوحة مسار](https://YOUR-USERNAME.github.io/masar-job-opportunities/)
+## 🚀 Live Demo
+[**Open Interactive Dashboard – مسار**](https://ghala2alq-alt.github.io/Masar/)
 
-**Notebook:** [Download notebook.ipynb](notebook.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/YOUR-USERNAME/masar-job-opportunities/blob/main/notebook.ipynb)
+Explore the interactive dashboard directly in your browser.
 
+---
 *Synthetic educational data · بيانات تعليمية اصطناعية*
 
 ---
